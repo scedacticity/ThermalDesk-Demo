@@ -1,0 +1,331 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Science from a small camera · Thermal Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1117;color:#edf2f7;font:14px system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:20px 26px}header,.row,.actions,.stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1{font-size:21px;letter-spacing:-.65px;margin:0 6px 0 0}#status{color:#72e5cd}.push{margin-left:auto}
+button,select,input{font:inherit;color:inherit;background:#202c39;border:1px solid #394856;border-radius:7px;padding:8px 11px}
+button,select{cursor:pointer}button:hover,button:focus{border-color:#85e5d4}button.active{background:#913b3c}button.primary{background:#8ae6d3;color:#102223;font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px}aside,.box{border:1px solid #293745;border-radius:13px;background:#131c26;overflow:hidden}
+aside{padding:18px;align-self:start}section+section{border-top:1px solid #304050;margin-top:17px;padding-top:15px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#92a6bb;margin:0 0 12px}
+#image{display:block;width:100%;height:min(58vh,60vw);min-height:245px;background:#05090d;object-fit:contain}
+.stats{justify-content:space-between;padding:13px 18px;background:#151f2a}small,.hint{color:#a2b5c7;font-size:12px}
+strong{display:block;font:500 19px ui-monospace,monospace;margin-top:4px}
+label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:9px 0}
+select{width:132px;padding:6px}input[type=number]{width:92px;padding:6px}input[type=checkbox]{accent-color:#62dfc4;width:16px;height:16px}
+#curve{width:100%;height:146px;display:block}.trace{padding:12px 17px;border-top:1px solid #2a3948}
+.actions{margin-top:12px}.hint{line-height:1.5;margin:9px 0}#note{color:#ffcd87;min-height:22px;margin-top:9px}#bar{height:8px;border-radius:3px;margin:15px 0 4px}
+#range{display:flex;justify-content:space-between;font:12px monospace;color:#bbc9d6}
+@media(max-width:900px){.grid{grid-template-columns:1fr}#image{height:52vh}main{padding:12px}}
+a{color:#8ae6d3;font-weight:600}footer{color:#a2b5c7;line-height:1.6;margin-top:18px}.grid>*{min-width:0}.grid label{flex-wrap:wrap}#scene{width:145px}@media(max-width:500px){#image{min-height:0;height:72vw}.push{margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr)}}</style>
+<main>
+<header><div><small>THERMAL DESK</small><h1>Big Science from a small camera</h1></div><span id="status">● Simulated Seek CompactXR · 207 × 154</span><div class="push row"><label>Scene <select id="scene"><option>Hot mug</option><option>Moving spot</option><option>Uniform field</option></select></label><a href="physics.html">Boltzmann &amp; Wien ↗</a></div></header>
+<div class="grid"><div>
+<div class="box"><canvas id="image" width="828" height="616"></canvas>
+<div class="stats" id="stats"></div>
+<div class="trace"><div class="row">Mean signal <small>last 150 frames</small><small class="push" id="extrema"></small></div><canvas id="curve" width="1000" height="100"></canvas></div></div>
+<div class="actions"><button id="snap">Snapshot · S</button><button id="video">Record video · V</button><button id="reset">Reset view</button><button id="freeze">Freeze · Space</button></div>
+<div id="note" role="status"></div></div>
+<aside><section><h2>Display</h2>
+<label>Palette<select id="palette"><option>Inferno</option><option>White hot</option><option>Black hot</option><option>Iron</option><option>Ocean</option></select></label>
+<label>Scale<select id="scale"><option>Linear</option><option>Log</option><option>Inverse log</option></select></label>
+<label id="strengthRow" title="Log expands low counts. Inverse log expands high counts. Strength affects display only. Gonzalez & Woods, Digital Image Processing, §3.2." style="display:none">Strength<select id="strength"><option value="2">Mild</option><option value="9" selected>Medium</option><option value="99">Strong</option></select></label>
+<label>Rotation<select id="rotation"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+<label>Auto contrast<input id="auto" type="checkbox" checked></label>
+<div class="row"><label>Low <input id="lo" type="number" value="16000" disabled></label><label>High <input id="hi" type="number" value="16600" disabled></label></div>
+<div id="bar"></div><div id="range"></div>
+</section><section><h2>Display corrections</h2>
+<label>Averaging<select id="avg"><option>1</option><option selected>4</option><option>8</option><option>16</option></select></label>
+<label>Hot / cold pixels<input type="checkbox" id="hot"></label>
+<label>Column stripes<select id="col"><option>Off</option><option>Original</option><option>Adaptive</option></select></label>
+<div class="hint" id="replaced"></div><div class="row"><button id="flat">Flat field · F</button><button id="clear">Clear</button></div>
+<div class="hint" id="flatinfo">Flat field samples 100 simulated uniform frames.</div>
+</section><section><h2>Reference diagnostics</h2>
+<div id="diagnostics">Waiting for input</div>
+<div class="hint">Spatial SD uses one corrected frame. Processed SD includes averaging and filters. Both use valid pixels in counts.</div>
+</section></aside></div><footer>Thermal Desk · David Knapp, project lead · GPT-6.3, AI co-investigator<br>Simulated detector counts generated in your browser. No camera, uploads or temperature calibration. The desktop project builds on <a href="https://github.com/OpenThermal/libseek-thermal">Maarten Vandersteegen’s libseek-thermal</a>.</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const canvas=$('image'),ctx=canvas.getContext('2d'),tiny=document.createElement('canvas')
+const W=207,H=154,N=W*H
+tiny.width=W;tiny.height=H
+const paint=tiny.getContext('2d'),pixels=paint.createImageData(W,H)
+const palettes={'Inferno':['050419','390963','8a226a','d94a40','fc9e18','fbffac'],'White hot':['000000','ffffff'],'Black hot':['ffffff','000000'],'Iron':['070614','92203f','f56c28','ffe762','ffffff'],'Ocean':['071c34','165f9e','11b6be','cefff1']}
+let lut=[]
+function transfer(x,scale,k){
+ if(x<=0)return 0
+ if(x>=1)return 1
+ if(scale==='Log')return Math.log1p(k*x)/Math.log1p(k)
+ if(scale==='Inverse log')return Math.expm1(x*Math.log1p(k))/k
+ return x
+}
+function colors(){
+ const p=palettes[$('palette').value]
+ const scale=$('scale').value,strength=+$('strength').value
+ $('strengthRow').style.display=scale==='Linear'?'none':'flex'
+ lut=Array.from({length:4097},(_,i)=>{
+  const mapped=transfer(i/4096,scale,strength)
+  const pos=mapped*(p.length-1),k=Math.min(p.length-2,Math.floor(pos)),f=pos-k
+  return [0,2,4].map(j=>Math.round(parseInt(p[k].slice(j,j+2),16)*(1-f)+parseInt(p[k+1].slice(j,j+2),16)*f))
+ })
+ const ramp=Array.from({length:129},(_,i)=>'rgb('+lut[i*32].join(',')+')')
+ $('bar').style.background='linear-gradient(to right,'+ramp.join(',')+')'
+}
+colors()
+let run=-1,seq=0,mode='',mask,ref,valid,flat,sum,left=0,history=[],queue=[],frozen=false,frame=null,rec=null,chunks=[],times=[],capturing=false
+function note(s){$('note').textContent=s}
+async function post(ext,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Thermal-Desk-simulation.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return a.download}
+function reset(){
+ mask=ref=flat=sum=frame=null;left=0;queue=[];history=[];times=[];frozen=false
+ $('freeze').textContent='Freeze · Space';$('flatinfo').textContent='Flat field samples 100 simulated uniform frames.'
+ $('replaced').textContent='';$('stats').textContent='';$('extrema').textContent='';$('range').textContent=''
+ $('curve').width=$('curve').width
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+}
+function crop(packet){
+ const values=new Float32Array(N)
+ for(let y=0;y<H;y++)values.set(packet.subarray((y+1)*208,(y+1)*208+W),y*W)
+ return values
+}
+function drawTrace(){
+ if(!history.length)return
+ const chart=$('curve'),plot=chart.getContext('2d')
+ const w=chart.clientWidth,h=chart.clientHeight,dpr=window.devicePixelRatio||1
+ if(w<180)return
+ chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr)
+ plot.scale(dpr,dpr)
+ const values=history.map(point=>point.mean)
+ const min=Math.min(...values),max=Math.max(...values)
+ $('extrema').textContent=min.toFixed(1)+' – '+max.toFixed(1)
+ const left=78,right=w-18,top=13,bottom=h-43
+ const end=history.at(-1).time
+ const span=Math.max(1,end-history[0].time)
+ const step=Math.pow(10,Math.floor(Math.log10(Math.max(1,max-min)/3)))
+ const tick=[1,2,2.5,5,10].map(f=>f*step).find(t=>t*3>=Math.max(1,max-min))
+ const low=Math.floor(min/tick)*tick
+ const intervals=Math.max(2,Math.ceil((max-low)/tick))
+ const x=time=>right-(end-time)/span*(right-left)
+ const y=value=>bottom-(value-low)/(intervals*tick)*(bottom-top)
+ plot.font='12px system-ui';plot.textBaseline='middle'
+ plot.strokeStyle='#344655';plot.fillStyle='#b6cadb'
+ plot.textAlign='right';plot.beginPath()
+ for(let i=0;i<=intervals;i++){
+  const v=low+i*tick,py=y(v)
+  plot.fillText(v.toFixed(tick<1?2:1),left-6,py)
+  plot.moveTo(left,py);plot.lineTo(right,py)
+ }
+ const divisions=w<480?2:4
+ plot.textAlign='center'
+ for(let i=0;i<=divisions;i++){
+  const age=span*i/divisions,px=x(end-age)
+  plot.fillText(age.toFixed(1),px,bottom+13)
+  plot.moveTo(px,top);plot.lineTo(px,bottom)
+ }
+ plot.stroke()
+ plot.fillText('Seconds ago',(left+right)/2,h-9)
+ plot.save();plot.translate(10,(top+bottom)/2);plot.rotate(-Math.PI/2)
+ plot.fillText('Counts',0,0);plot.restore()
+ plot.beginPath();plot.lineWidth=2;plot.strokeStyle='#7be4cf'
+ for(const point of history)plot.lineTo(x(point.time),y(point.mean))
+ plot.stroke()
+}
+window.addEventListener('resize',()=>{if(!frozen)drawTrace()})
+function consume(p,time){
+ const id=p[10]
+ if(id===4){
+  mask=crop(p);valid=mask.reduce((n,v)=>n+(v>0),0);ref=null;queue=[]
+  if(mode==='demo'){history=[];times=[]}
+  return
+ }
+ if(id===1){ref=crop(p);return}
+ if(id!==3||!ref||!mask||!valid)return
+ const a=crop(p)
+ for(let i=0;i<N;i++)a[i]+=16384-ref[i]
+ if(left){
+  for(let i=0;i<N;i++)sum[i]+=a[i]
+  left--
+  $('flatinfo').textContent='Hold still · '+(100-left)+' / 100'
+  if(!left){
+   flat=sum;queue=[];history=[];note('Flat field applied.');for(let i=0;i<N;i++)flat[i]=flat[i]/100-16384;$('flatinfo').textContent='Flat field applied · this session';return
+  }
+ }
+ let total=0,sq=0,min=Infinity,max=-Infinity
+ for(let i=0;i<N;i++)if(mask[i]){
+  if(flat)a[i]-=flat[i]
+  const v=a[i];total+=v;sq+=v*v;min=Math.min(min,v);max=Math.max(max,v)
+ }
+ const mean=total/valid,sd=Math.sqrt(Math.max(0,sq/valid-mean*mean))
+ history.push({mean,time});if(history.length>150)history.shift()
+ times.push(performance.now());if(times.length>24)times.shift()
+ queue.push(a);if(queue.length>+$('avg').value)queue.shift()
+ if(frozen)return
+ frame=new Float32Array(N)
+ for(const b of queue)for(let i=0;i<N;i++)frame[i]+=b[i]/queue.length
+ const fps=times.length>1?1000*(times.length-1)/Math.max(1,times.at(-1)-times[0]):0
+ $('stats').innerHTML=[['Min',min],['Mean',mean],['Max',max],['Spatial SD',sd],['Processed SD',0],['Display fps',fps]].map(([label,val])=>'<div><small>'+label+'</small><strong>'+val.toFixed(1)+'</strong></div>').join('')
+ drawTrace();render()
+}
+function correctColumns(a,mode){
+ if(mode==='Off')return
+ const offsets=new Float32Array(W)
+ for(let x=1;x<W-1;x++){
+  const residual=[]
+  const radius=mode==='Original'?1:Math.min(4,x,W-1-x)
+  for(let i=x;i<N;i+=W){
+   if(mode==='Original'){
+    residual.push(a[i]-(a[i-1]+a[i+1])/2)
+    continue
+   }
+   if(!mask[i])continue
+   let sum=0,pairs=0
+   for(let d=1;d<=radius;d++){
+    if(Math.abs(a[i-d]-a[i+d])>18)continue
+    sum+=a[i-d]+a[i+d]
+    pairs++
+   }
+   if(pairs)residual.push(a[i]-sum/(2*pairs))
+  }
+  if(residual.length<H/2)continue
+  const delta=residual.sort((u,v)=>u-v)[residual.length>>1]
+  if(mode==='Original')offsets[x]=delta*.65
+  else if(Math.abs(delta)<18)offsets[x]=delta*(2*radius)/(2*radius+1)
+ }
+ for(let i=0;i<N;i++)a[i]-=offsets[i%W]
+}
+function render(){
+ if(!frame||!mask)return
+ let replaced=0
+ const a=frame.slice(),hot=$('hot').checked
+ for(let i=0;i<N;i++){
+  if(mask[i]&&!hot)continue
+  const x=i%W,y=Math.floor(i/W),near=[]
+  for(let r=Math.max(0,y-1);r<=Math.min(H-1,y+1);r++)
+   for(let c=Math.max(0,x-1);c<=Math.min(W-1,x+1);c++){
+    const j=r*W+c
+    if(j!==i&&mask[j])near.push(frame[j])
+   }
+  if(!near.length)continue
+  near.sort((u,v)=>u-v)
+  const med=near[near.length>>1]
+  if(!mask[i])a[i]=med
+  else if(near.length>=4){
+   // Require isolation from the surrounding range as well as the median.
+   const spread=near[Math.floor(near.length*.75)]-near[Math.floor(near.length*.25)]
+   if(Math.abs(a[i]-med)>Math.max(12,4*spread) &&
+      (a[i]>near.at(-1)+5 || a[i]<near[0]-5)){
+    a[i]=med
+    replaced++
+   }
+  }
+ }
+ correctColumns(a,$('col').value)
+ let total=0,squares=0
+ for(let i=0;i<N;i++)if(mask[i]){total+=a[i];squares+=a[i]*a[i]}
+ const processed=Math.sqrt(Math.max(0,squares/valid-(total/valid)**2))
+ $('stats').querySelectorAll('strong')[4].textContent=processed.toFixed(2)
+ $('replaced').textContent=hot?replaced+' isolated pixels replaced in this view':''
+ if($('auto').checked){
+  const sorted=a.slice().sort()
+  $('lo').value=Math.floor(sorted[Math.floor(.01*N)])
+  $('hi').value=Math.max(+$('lo').value+1,Math.ceil(sorted[Math.floor(.99*N)]))
+ }
+ const lo=+$('lo').value,hi=+$('hi').value
+ if(hi<=lo){note('High must exceed Low.');return}
+ if($('note').textContent==='High must exceed Low.')note('')
+ $('range').innerHTML='<span>'+lo+'</span><span>'+hi+' counts</span>'
+ for(let i=0;i<N;i++){
+  const rgb=lut[Math.max(0,Math.min(4096,Math.round((a[i]-lo)*4096/(hi-lo))))]
+  pixels.data.set(rgb,4*i);pixels.data[4*i+3]=255
+ }
+ paint.putImageData(pixels,0,0)
+ const angle=+$('rotation').value,w=4*W,h=4*H
+ if(canvas.width!==(angle%180?h:w)){canvas.width=angle%180?h:w;canvas.height=angle%180?w:h}
+ ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle*Math.PI/180)
+ ctx.drawImage(tiny,-w/2,-h/2,w,h);ctx.restore()
+}
+let closing=false,videoSaved=Promise.resolve(),finishVideo
+$('flat').onclick=()=>{
+ if(frozen)$('freeze').click()
+ sum=new Float64Array(N);left=100;note('Sampling a uniform field. The scene will return automatically.')
+}
+$('clear').onclick=()=>{flat=null;left=0;queue=[];history=[];$('flatinfo').textContent='Additional flat field cleared.';note('')}
+$('freeze').onclick=()=>{frozen=!frozen;$('freeze').textContent=frozen?'Resume · Space':'Freeze · Space'}
+$('snap').onclick=()=>{
+ if(!frame)return note('Wait for a frame.')
+ canvas.toBlob(async blob=>{try{note('Saved '+await post('png',blob))}catch(e){note(e.message)}})
+}
+$('video').onclick=()=>{
+ if(rec){if(rec.state==='recording')rec.stop();return}
+ if(!frame)return note('Wait for a frame.')
+ try{
+  const stream=canvas.captureStream(10)
+  rec=new MediaRecorder(stream,{videoBitsPerSecond:2500000})
+  chunks=[]
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+  rec.onstop=async()=>{
+   const done=finishVideo
+   const mime=rec.mimeType
+   stream.getTracks().forEach(t=>t.stop())
+   const blob=new Blob(chunks,{type:mime});chunks=[]
+   $('rotation').disabled=false;$('video').classList.remove('active');$('video').textContent='Record video · V'
+   try{note('Saved '+await post(mime.includes('mp4')?'mp4':'webm',blob));done(null)}catch(e){note(e.message);done(e)}finally{rec=null}
+  }
+  rec.start(1000);videoSaved=new Promise(resolve=>{finishVideo=resolve});$('rotation').disabled=true;$('video').classList.add('active');$('video').textContent='Stop video · V'
+  setTimeout(((r)=>()=>{if(r===rec&&r.state==='recording')r.stop()})(rec),300000)
+  note('Recording displayed image · stops after 5 minutes')
+ }catch(e){rec=null;note('Video unavailable in this browser. '+e.message)}
+}
+$('avg').onchange=()=>{queue=[]}
+for(const id of ['auto','lo','hi','palette','scale','strength','rotation','hot','col'])$(id).onchange=()=>{
+ $('lo').disabled=$('hi').disabled=$('auto').checked;colors();render()
+}
+document.onkeydown=e=>{
+ if(closing||e.repeat||e.metaKey||e.ctrlKey||e.altKey||['INPUT','SELECT','BUTTON','A'].includes(e.target.tagName))return
+ const id=({' ':'freeze',s:'snap',v:'video',f:'flat'})[e.key.toLowerCase()]
+ if(id){e.preventDefault();$(id).click()}
+}
+
+mode='demo'
+const packet=new Uint16Array(208*156)
+let count=0,refs=0
+function fill(id,fn){
+ packet[10]=id
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)packet[(y+1)*208+x]=Math.round(fn(x,y))
+ consume(packet,performance.now()/1000)
+}
+const noise=()=>Math.random()+Math.random()+Math.random()-1.5
+function mug(x,y,t){
+ const u=x-95,v=y-50
+ let z=60+0.48*y+0.14*x+7*Math.sin(x/22)
+ if(y>93)z=150+0.35*y+4*Math.sin(y*.84+x*.03)
+ z+=95*Math.exp(-((u/61)**2+((y-119)/16)**2))
+ const loop=Math.hypot((u-36)/23,(v-31)/23)
+ if(loop<1.13&&loop>.73)z=295+95*(1.13-loop)+30*Math.cos(v/10)
+ const radius=39-0.082*v
+ if(v>=0&&v<=61+10*Math.sqrt(Math.max(0,1-(u/34)**2))&&Math.abs(u)<radius)
+ z=454-1.62*v-87*(u/radius)**2+22*Math.sin(u*.09)+12*Math.cos(v*.07)
+ const rim=Math.hypot(u/39,v/12)
+ if(rim<1.04)z=rim>.90?487+23*Math.cos(u*.17):578-20*rim+8*Math.sin(.36*u+.6*v+t)
+ if(v< -10){const h=-v-10;for(let i=-1;i<=1;i++){const dx=u-14*i-6*Math.sin(h*.15-t*2+i)-h*.22;z+=100*Math.exp(-(dx*dx)/65-h/22)*(1+.33*Math.cos(h*.25-3*t))}}
+ return z
+}
+function tick(){
+ if(document.hidden||frozen)return
+ const t=count/8,type=$('scene').selectedIndex,uniform=left>0||type===2
+ if(count%64===0){fill(1,()=>8000+2*noise());refs++}
+ const stripe=Array.from({length:W},()=>6*noise())
+ fill(3,(x,y)=>{
+ const signal=uniform?0:type===0?mug(x,y,t):60+0.43*x+400*Math.exp(-(((x-103-64*Math.sin(t))/20)**2+((y-77-35*Math.cos(t*.7))/20)**2))
+ return 8000+signal+6*noise()+stripe[x]+6*Math.sin(t)+14*((x/104-1)**2+(y/77-1)**2)+((x*157+y*197)%1777===0?160:0)
+ })
+ count++;$('diagnostics').textContent=refs+' simulated references · every 64 frames · '+valid.toLocaleString()+' valid sites'
+}
+function restart(){
+ reset();count=refs=0;fill(4,(x,y)=>(x+3*y)%14===0?0:1)
+ note('Try Ocean or White hot, then switch to Log. All images and counts are simulated.')
+ tick()
+}
+$('scene').onchange=restart
+$('reset').onclick=()=>{if(rec)return note('Stop the video first.');location.reload()}
+restart();setInterval(tick,125)
+</script>
