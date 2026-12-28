@@ -31,6 +31,10 @@ summary .sigma{font-size:16px;width:23px;height:23px;margin-right:5px}
 .range small{font-size:inherit}
 #maxTip{left:auto;right:0;text-align:left}
 #contextNote{margin-top:7px;font-size:14px;color:#ffc271}
+#jila-sources{margin-top:18px;scroll-margin:16px;overflow-wrap:anywhere}
+#jila-sources p{padding-left:1.65em;text-indent:-1.65em;max-width:88ch;color:#e2e9ed}
+#jila-sources p:target{background:#203d4d;outline:5px solid #203d4d}
+#jila-sources a{color:#95eee2}
 </style>
 <header><a href="./">← Simulated camera</a><br><small>THERMAL DESK　 /　 EXPERIMENT 02　 /　 SIMULATION</small>
 <h1>One temperature, two distributions</h1>
@@ -40,7 +44,7 @@ summary .sigma{font-size:16px;width:23px;height:23px;margin-right:5px}
 <input id="temp" aria-label="Temperature in kelvin, logarithmic scale" type="range" min="-6.769551079" max="9.307496038" step="0.000001" value="2.477121">
 <div class="range"><div><div class="hint" id="minimum"><button id="minHelp" aria-describedby="minTip">JILA · ⁸⁷Rb BEC onset ⓘ<br>170 nK</button>
 <div class="bubble" id="minTip" role="tooltip"><b>JILA, Boulder · 1995</b><br>Carl E. Wieman, Eric A. Cornell and their JILA team achieved the first Bose–Einstein condensate in a dilute atomic gas. They laser-cooled rubidium-87, then used evaporative cooling in a magnetic trap. A narrow peak in the velocity distribution appeared near 170 nK.<br><br>Wieman and Cornell shared the 2001 Nobel Prize in Physics with Wolfgang Ketterle for work on Bose–Einstein condensation.<br><br>The 17 km peak belongs to an ideal blackbody at this temperature. JILA measured atomic velocities.</div></div>
-<a href="https://doi.org/10.1126/science.269.5221.198" target="_blank" rel="noopener">Anderson et al. (1995) ↗</a><br><a href="https://www.nobelprize.org/uploads/2018/06/cornellwieman-lecture.pdf" target="_blank" rel="noopener">Cornell &amp; Wieman · Nobel lecture (PDF) ↗</a></div>
+<a href="https://doi.org/10.1126/science.269.5221.198" target="_blank" rel="noopener">Anderson et al. (1995) ↗</a><br><a href="https://www.nobelprize.org/uploads/2018/06/cornellwieman-lecture.pdf" target="_blank" rel="noopener">Cornell &amp; Wieman · Nobel lecture (PDF) ↗</a><br><a href="#jila-sources">JILA bibliography ↓</a></div>
 <div><div class="hint" id="maximum"><button id="maxHelp" aria-describedby="maxTip">Magnetar flare ⓘ<br>2.03 billion K</button>
 <div class="bubble" id="maxTip" role="tooltip"><b>Magnetar SGR 1806−20</b><br>On 27 December 2004, the initial spike of this giant flare was consistent with a cooling blackbody. The average fitted kBT was 175 ± 25 keV, or about (2.03 ± 0.29) billion K. This observed spectral temperature sets our slider limit. It is neither a stellar surface temperature nor a universal maximum.<br><br>Hurley et al. (2005), Nature 434, 1098–1103. DOI 10.1038/nature03519.</div></div>
 <a href="https://doi.org/10.1038/nature03519" target="_blank" rel="noopener"><small>Hurley et al. (2005) ↗</small></a></div></div>
@@ -71,7 +75,7 @@ Try <b>Resample</b>. The bars can change while the predictions stay fixed.<br><b
 <p>In this simulation, one temperature sets all eight populations. At JILA, Mikhail Ryazanov and David J. Nesbitt measured nitric oxide molecules evaporating from liquid benzyl alcohol. They used laser-induced fluorescence to measure how many molecules occupied different quantum states.</p>
 <p>The rotational populations gave nearly straight Boltzmann plots, yet the inferred rotational temperature was up to 30 K below the liquid temperature. The spin–orbit populations gave a temperature about 15 K above the rotational value.</p>
 <p>At 300 K with the default spacing, try plotting ln(pᵢ/gᵢ) against Eᵢ using the predicted probabilities in the CSV. The slope is −1/(k<sub>B</sub>T). Why would a straight line for one group of states be insufficient evidence for thermal equilibrium across all groups?</p>
-<p>M. Ryazanov &amp; D. J. Nesbitt, <i>J. Chem. Phys.</i> <b>158</b>, 144703 (2023). <a href="https://pubmed.ncbi.nlm.nih.gov/37061499/" target="_blank" rel="noopener">Read the abstract</a> · <a href="https://doi.org/10.1063/5.0143254" target="_blank" rel="noopener">Paper</a></p></details></article>
+<p>M. Ryazanov &amp; D. J. Nesbitt, <i>J. Chem. Phys.</i> <b>158</b>, 144703 (2023). <a href="https://pubmed.ncbi.nlm.nih.gov/37061499/" target="_blank" rel="noopener">Read the abstract</a> · <a href="https://doi.org/10.1063/5.0143254" target="_blank" rel="noopener">Paper</a> · <a href="#nesbitt">Full citation ↓</a></p></details></article>
 <article><h2>Blackbody spectrum</h2>
 <p>Planck spectral radiance per unit wavelength, divided by its peak. The vertical scale shows shape only.</p>
 <svg id="curve" viewBox="0 0 510 318" role="img" aria-label="Relative wavelength radiance and Wien peak"></svg>
@@ -86,6 +90,14 @@ Try <b>Resample</b>. The bars can change while the predictions stay fixed.<br><b
 <details><summary>How the two models connect</summary><p>The left panel uses pᵢ = gᵢ exp(−Eᵢ/kT) / Z, with Eᵢ = iΔE and g₀ = 1. Z is the sum of those weights.</p>
 <p>For a radiation mode the allowed excitation energies are nhν, with no upper cutoff. Summing its Boltzmann weights gives a mean photon occupation of 1/[exp(hν/kT) − 1]. Including the mode density and expressing radiance per wavelength gives Bλ = (2hc²/λ⁵)/[exp(hc/λkT) − 1].</p>
 <p>The wavelength maximum satisfies 5(1 − exp(−x)) = x with x = hc/(λkT) ≈ 4.965114. The left panel’s finite ladder is a separate teaching model.</p></details></article></main>
+<article id="jila-sources" tabindex="-1">
+<small>CU BOULDER &amp; NIST　 /　 CHICAGO STYLE</small>
+<h2>JILA bibliography</h2>
+<p>Anderson, M. H., J. R. Ensher, M. R. Matthews, C. E. Wieman, and E. A. Cornell. “Observation of Bose-Einstein Condensation in a Dilute Atomic Vapor.” <i>Science</i> 269, no. 5221 (1995): 198–201. <a href="https://doi.org/10.1126/science.269.5221.198" target="_blank" rel="noopener">https://doi.org/10.1126/science.269.5221.198</a>.</p>
+<p>Cornell, Eric A., and Carl E. Wieman. “Bose-Einstein Condensation in a Dilute Gas: The First 70 Years and Some Recent Experiments.” Nobel lecture, December 8, 2001. <a href="https://www.nobelprize.org/uploads/2018/06/cornellwieman-lecture.pdf" target="_blank" rel="noopener">https://www.nobelprize.org/uploads/2018/06/cornellwieman-lecture.pdf</a>.</p>
+<p id="nesbitt">Ryazanov, Mikhail, and David J. Nesbitt. “Non-equilibrium Dynamics at the Gas-Liquid Interface: State-Resolved Studies of NO Evaporation from a Benzyl Alcohol Liquid Microjet.” <i>Journal of Chemical Physics</i> 158, no. 14 (2023): 144703. <a href="https://doi.org/10.1063/5.0143254" target="_blank" rel="noopener">https://doi.org/10.1063/5.0143254</a>.</p>
+<a href="#temp">↑ Return to temperature controls</a>
+</article>
 <footer><p id="taylor"><b>Σ · Statistics reference</b>　John R. Taylor, <a href="https://mitpress.mit.edu/9781940380087/an-introduction-to-error-analysis/" target="_blank" rel="noopener"><i>An Introduction to Error Analysis</i></a>, 3rd ed. (2022), Chapter 10, §10.3.</p>All values are simulated. The camera records detector counts and does not determine this spectrum or an absolute temperature. <a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener">NIST · CODATA constants</a> · <a href="https://ntrs.nasa.gov/citations/19700019230" target="_blank" rel="noopener">NASA · CO₂ laser lines</a></footer>
 <script>
 const $=id=>document.getElementById(id), val=id=>+$(id).value
