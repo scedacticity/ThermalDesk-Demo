@@ -128,7 +128,7 @@ installTip('minimum','minHelp');installTip('info','help');installTip('maximum','
 function energy(e){return e<1e-9?(e*1e12).toPrecision(4)+' peV':e<1e-6?(e*1e9).toPrecision(4)+' neV':e<.001?(e*1e6).toPrecision(4)+' µeV':e>=1000?(e/1000).toPrecision(4)+' keV':e>=1?e.toPrecision(4)+' eV':(1000*e).toPrecision(4)+' meV'}
 function draw(){
  const T=temperature,d=val('gap'),N=val('n'),g=val('g'),p=b/T
- $('kelvin').textContent=T+' K';$('spacing').textContent=d+' meV'
+ $('spacing').textContent=d+' meV'
  const [factor,symbol]=p>=1e9?[1e-9,'km']:p>=1e6?[1e-6,'m']:p>=1000?[.001,'mm']:p>=1?[1,'µm']:p>=.001?[1000,'nm']:[1e6,'pm']
  $('peak').textContent=(p*factor).toPrecision(5)+' '+symbol+' at '+(T<1e-6?(T*1e9).toPrecision(5)+' nK':T<.001?(T*1e6).toPrecision(5)+' µK':T.toLocaleString('en-US',{maximumSignificantDigits:9})+' K')
  $('energy').textContent='Thermal energy kBT = '+energy(k*T/1000)+' · Photon energy hc/λₘₐₓ = '+energy(1.239841984/p)
