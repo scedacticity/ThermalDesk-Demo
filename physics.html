@@ -80,22 +80,6 @@ Try <b>Resample</b>. The bars can change while the predictions stay fixed.<br><b
 <p>Planck spectral radiance per unit wavelength, divided by its peak. The vertical scale shows shape only.</p>
 <svg id="curve" viewBox="0 0 510 318" role="img" aria-label="Relative wavelength radiance and Wien peak"></svg>
 <div id="laser"></div><output id="shift"></output><button id="save">Save spectrum CSV</button>
-<aside id="mike-sasnett" aria-labelledby="mike-title" style="scroll-margin-top:24px;margin:22px 0 12px;border-left:3px solid #ffc271;padding:12px 16px;background:#102531;border-radius:0 9px 9px 0">
-<h2 id="mike-title" style="color:#ffc271">A tip of the hat to Mike Sasnett</h2>
-<p>How wide will a laser beam be a meter from here? Ten meters? Mike Sasnett helped make that practical question answerable for real laser beams through his work on beam propagation and M² measurements.</p>
-<p>Mike earned bachelor’s and master’s degrees in electrical engineering at the University of Washington. His <a href="https://www.calcars.org/makerfaireteam.html" target="_blank" rel="noopener">CalCars profile</a> describes 39 years of work in Silicon Valley developing lasers and optical systems for medicine and industry.</p>
-<p>In 1995, as president of M*Squared Co. in Los Altos, Mike described a simple test for a laser cutter. Roll a disk cut by the machine on its edge. If it wobbles, check the alignment and focus. In <a href="https://ctemag.com/articles/squared-straight/" target="_blank" rel="noopener">“Squared Straight,”</a> he shows how the pattern of the bevel helps identify the cause.</p>
-<p style="color:#edf5f8">Thank you, Mike, for giving students and experimental physicists a way to connect the elegance of a Gaussian beam on paper with the light we measure in the lab.</p>
-<a href="https://opg.optica.org/abstract.cfm?uri=CLEO-1988-WL1" target="_blank" rel="noopener">Read Mike’s 1988 CLEO abstract ↗</a>
-</aside>
-<details style="margin-top:14px"><summary>How does a laser beam spread? · M² and references</summary>
-<p>The dashed line marks a CO₂ laser wavelength. Two lasers at 10.6 µm can have very different divergence. Mike Sasnett and Timothy Johnston described how to characterize propagation by measuring beam size along its path.</p>
-<p>For one transverse axis, M² = πw₀θ/λ. Here w₀ is the waist radius and θ the far-field half-angle in radians, using second-moment beam widths. The fundamental Gaussian mode has M² = 1.</p>
-<p>At a 1 mm waist and 10.6 µm wavelength, the ideal Gaussian half-angle is 3.37 mrad. With M² = 2 it doubles to 6.75 mrad. A single thermal image cannot determine M².</p>
-<div id="sasnett" style="overflow-wrap:anywhere"><h2>Laser optics bibliography</h2>
-<p style="padding-left:1.5em;text-indent:-1.5em">Sasnett, M. W. “Propagation of Nonfundamental-Mode Laser Beams.” In <i>Conference on Lasers and Electro-Optics</i>, edited by D. Pinnow and P. Moulton, paper WL1. OSA Technical Digest 7. Optica Publishing Group, 1988. <a href="https://opg.optica.org/abstract.cfm?uri=CLEO-1988-WL1" target="_blank" rel="noopener">https://opg.optica.org/abstract.cfm?uri=CLEO-1988-WL1</a>.</p>
-<p style="padding-left:1.5em;text-indent:-1.5em">Sasnett, M. W., and T. F. Johnston Jr. “Beam Characterization and Measurement of Propagation Attributes.” <i>Proceedings of SPIE</i> 1414 (1991): 21–32.</p>
-<p style="padding-left:1.5em;text-indent:-1.5em">Sasnett, Mike. “Squared Straight.” <i>Cutting Tool Engineering</i>, March 1, 1995. <a href="https://ctemag.com/articles/squared-straight/" target="_blank" rel="noopener">https://ctemag.com/articles/squared-straight/</a>.</p></div></details>
 
 <p>At higher temperatures the peak shifts toward shorter wavelengths. The frequency spectrum peaks at a different point because equal frequency intervals span unequal wavelength intervals.</p>
 <details><summary>How the two models connect</summary><p>The left panel uses pᵢ = gᵢ exp(−Eᵢ/kT) / Z, with Eᵢ = iΔE and g₀ = 1. Z is the sum of those weights.</p>
