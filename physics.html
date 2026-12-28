@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal Desk · Boltzmann & Wien</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1260px;background:#10202c;color:#edf5f8;font:16px/1.5 system-ui}header,section,footer{margin:16px 0}small,a,b{color:#75ded2}h1,h2,p{margin:5px 0 12px}h1{font-size:clamp(25px,4vw,40px)}h2{font-size:21px}section,article{padding:20px;background:#192f3f;border:1px solid #375062;border-radius:14px}main,section{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}input,select,button{background:#0d202c;color:white;border:1px solid #547181;padding:7px;border-radius:6px;font:inherit;accent-color:#76ded2}input{flex:1;min-width:100px}button{cursor:pointer}strong{color:#ffc271;font-size:21px}svg{display:block;width:100%;font:14px system-ui;fill:#cedde5}p,footer{color:#c1d1dc}article{min-width:0}summary{cursor:pointer}output{display:block;margin:10px 0} @media(max-width:810px){main,section{grid-template-columns:1fr}}
+
+#temp{display:block;width:100%;padding:0;margin:12px 0 3px;cursor:pointer}
+#exact{width:155px;flex:none;min-width:0;font-size:18px}
+.range,.controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.range{color:#afc7d7;font-size:13px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.presets button{font-size:14px}
+button:hover,button[aria-pressed=true]{border-color:#75ded2;color:#75ded2;background:#113c45}
+.hint{position:relative;display:inline-block;margin-top:12px}
+.bubble{display:none;position:absolute;top:100%;left:0;z-index:2;width:min(345px,76vw);background:#071722;color:#f0f8fc;padding:15px;border:1px solid #75ded2;border-radius:10px;box-shadow:0 10px 30px #0006;font-size:15px}
+.hint:not(.closed):is(:hover,:focus-within) .bubble,.hint.open .bubble{display:block}
+#peak{display:block;font-size:clamp(20px,2.3vw,28px);margin:9px 0}
+#laser{font-size:14px;color:#cabaff;margin:4px 0 12px}
+
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.legend .hint{margin:0}
+.sigma{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font: bold 21px/1 Georgia,serif;background:#322e50;color:#e1d6ff;border:1px solid #b89cff;padding:0}
+.sigma:hover,.sigma:focus-visible{background:#514373;color:white;outline:2px solid #ddcfff;outline-offset:2px}
+#sampleTip{top:auto;bottom:100%;width:min(340px,74vw)}
+#example{display:block;margin:9px 0;color:#fff}
+summary .sigma{font-size:16px;width:23px;height:23px;margin-right:5px}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.range>div:last-child{text-align:right}
+.range .hint{margin:0;display:block}
+.range button{width:100%;min-height:54px}
+.range a{display:inline-block;font-size:13px;margin-top:4px}
+.range small{font-size:inherit}
+#maxTip{left:auto;right:0;text-align:left}
+#contextNote{margin-top:7px;font-size:14px;color:#ffc271}
+</style>
+<header><a href="./">← Simulated camera</a><br><small>THERMAL DESK　 /　 EXPERIMENT 02　 /　 SIMULATION</small>
+<h1>One temperature, two distributions</h1>
+<p>Double the temperature from 300 K to 600 K. Which way does the peak move? What happens to the fraction of particles in the ground state?</p></header>
+<section><div>
+<div class="controls"><label>Temperature <input id="exact" type="number" min="0.00000017" max="2030000000" step="any" value="300"> K</label><strong id="celsius"></strong></div>
+<input id="temp" aria-label="Temperature in kelvin, logarithmic scale" type="range" min="-6.769551079" max="9.307496038" step="0.000001" value="2.477121">
+<div class="range"><div><div class="hint" id="minimum"><button id="minHelp" aria-describedby="minTip">JILA · ⁸⁷Rb BEC onset ⓘ<br>170 nK</button>
+<div class="bubble" id="minTip" role="tooltip"><b>JILA, Boulder · 1995</b><br>Carl E. Wieman, Eric A. Cornell and their JILA team achieved the first Bose–Einstein condensate in a dilute atomic gas. They laser-cooled rubidium-87, then used evaporative cooling in a magnetic trap. A narrow peak in the velocity distribution appeared near 170 nK.<br><br>Wieman and Cornell shared the 2001 Nobel Prize in Physics with Wolfgang Ketterle for work on Bose–Einstein condensation.<br><br>The 17 km peak belongs to an ideal blackbody at this temperature. JILA measured atomic velocities.</div></div>
+<a href="https://doi.org/10.1126/science.269.5221.198" target="_blank" rel="noopener">Anderson et al. (1995) ↗</a><br><a href="https://www.nobelprize.org/uploads/2018/06/cornellwieman-lecture.pdf" target="_blank" rel="noopener">Cornell &amp; Wieman · Nobel lecture (PDF) ↗</a></div>
+<div><div class="hint" id="maximum"><button id="maxHelp" aria-describedby="maxTip">Magnetar flare ⓘ<br>2.03 billion K</button>
+<div class="bubble" id="maxTip" role="tooltip"><b>Magnetar SGR 1806−20</b><br>On 27 December 2004, the initial spike of this giant flare was consistent with a cooling blackbody. The average fitted kBT was 175 ± 25 keV, or about (2.03 ± 0.29) billion K. This observed spectral temperature sets our slider limit. It is neither a stellar surface temperature nor a universal maximum.<br><br>Hurley et al. (2005), Nature 434, 1098–1103. DOI 10.1038/nature03519.</div></div>
+<a href="https://doi.org/10.1038/nature03519" target="_blank" rel="noopener"><small>Hurley et al. (2005) ↗</small></a></div></div>
+<div id="contextNote" aria-live="polite"></div>
+<div class="presets" id="choices"></div>
+</div>
+<div>Wien’s displacement law　 λₘₐₓ = b / T
+<strong id="peak"></strong>b ≈ 2897.772 µm·K<br><output id="energy"></output>
+<div id="info" class="hint"><button id="help" aria-describedby="tip">ⓘ Body heat &amp; CO₂ lasers</button>
+<div id="tip" class="bubble" role="tooltip">At 37 °C (310.15 K), a blackbody’s broad emission peaks at <b>9.34 µm</b> per unit wavelength. That’s close to a common CO₂ laser line at <b>10.6 µm</b>. The laser concentrates its output in a narrow spectral line. For a person, the relevant temperature is that of the emitting skin, which can differ from core temperature.</div></div>
+<p><small>Try 37 °C to compare the two wavelengths on the plot.</small></p></div></section>
+<main><article><h2>Boltzmann populations</h2>
+<p>Eight equally spaced levels in thermal equilibrium. Each particle independently occupies one level.</p>
+<label>ΔE <input type="range" min="5" max="100" value="25" id="gap"><b id="spacing"></b></label>
+<label>Particles <select id="n"><option>100</option><option selected>1000</option><option>10000</option><option>100000</option></select> Excited levels g <select id="g"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<svg id="bars" viewBox="0 0 510 276" role="img" aria-label="Predicted and sampled fractions by energy level"></svg>
+<div class="legend">
+<div class="hint" id="sampleHint"><button class="sigma" id="sampleHelp" aria-label="Statistics — sampled and predicted populations" aria-describedby="sampleTip">Σ</button>
+<div class="bubble" id="sampleTip" role="tooltip"><b>Σ · Statistics</b><br>
+<b>Sampled</b> bars show the fraction of particles that landed in each level in this draw. <span style="color:#ffc271">Predicted</span> lines show the Boltzmann probabilities.
+<span id="example"></span>
+Try <b>Resample</b>. The bars can change while the predictions stay fixed.<br><br>
+Σ means sum. Across all levels, Σ pᵢ = 1. Lowercase σ denotes standard deviation.<br><br><small>For a single level’s count, see Taylor, 3rd ed., §10.3, on the binomial distribution.</small></div></div>
+<b>■ Sampled</b><span style="color:#ffc271">━ Predicted</span></div>
+<output id="stats"></output>
+<button id="again">Resample</button> <button id="export">Save populations CSV</button>
+<details><summary><span class="sigma" aria-hidden="true">Σ</span>Residuals and sampling uncertainty</summary><pre id="res"></pre><p>Residual = sampled count − Np. For any one level, each particle either lands there or elsewhere. With N independent draws and probability p of landing there, the count follows a binomial distribution with mean Np and standard deviation √[Np(1−p)]. The counts across all eight levels are multinomial and sum to N.</p><p>See <a href="#taylor">Taylor, §10.3</a> for the single-level model.</p></details><details style="margin-top:12px"><summary>JILA experiment · Do all quantum states give the same temperature?</summary>
+<p>In this simulation, one temperature sets all eight populations. At JILA, Mikhail Ryazanov and David J. Nesbitt measured nitric oxide molecules evaporating from liquid benzyl alcohol. They used laser-induced fluorescence to measure how many molecules occupied different quantum states.</p>
+<p>The rotational populations gave nearly straight Boltzmann plots, yet the inferred rotational temperature was up to 30 K below the liquid temperature. The spin–orbit populations gave a temperature about 15 K above the rotational value.</p>
+<p>At 300 K with the default spacing, try plotting ln(pᵢ/gᵢ) against Eᵢ using the predicted probabilities in the CSV. The slope is −1/(k<sub>B</sub>T). Why would a straight line for one group of states be insufficient evidence for thermal equilibrium across all groups?</p>
+<p>M. Ryazanov &amp; D. J. Nesbitt, <i>J. Chem. Phys.</i> <b>158</b>, 144703 (2023). <a href="https://pubmed.ncbi.nlm.nih.gov/37061499/" target="_blank" rel="noopener">Read the abstract</a> · <a href="https://doi.org/10.1063/5.0143254" target="_blank" rel="noopener">Paper</a></p></details></article>
+<article><h2>Blackbody spectrum</h2>
+<p>Planck spectral radiance per unit wavelength, divided by its peak. The vertical scale shows shape only.</p>
+<svg id="curve" viewBox="0 0 510 318" role="img" aria-label="Relative wavelength radiance and Wien peak"></svg>
+<div id="laser"></div><output id="shift"></output><button id="save">Save spectrum CSV</button>
+<details style="margin-top:14px"><summary>Mike Sasnett · How does a laser beam spread?</summary>
+<p>The dashed line marks a CO₂ laser wavelength. Two lasers at 10.6 µm can have very different divergence. Mike Sasnett and Timothy Johnston described how to characterize propagation by measuring beam size along its path.</p>
+<p>For one transverse axis, M² = πw₀θ/λ. Here w₀ is the waist radius and θ the far-field half-angle in radians, using second-moment beam widths. The fundamental Gaussian mode has M² = 1.</p>
+<p>At a 1 mm waist and 10.6 µm wavelength, the ideal Gaussian half-angle is 3.37 mrad. With M² = 2 it doubles to 6.75 mrad. A single thermal image cannot determine M².</p>
+<p><a href="https://opg.optica.org/abstract.cfm?uri=CLEO-1988-WL1" target="_blank" rel="noopener">M. W. Sasnett, CLEO (1988), WL1</a> · M. W. Sasnett and T. F. Johnston Jr., <i>Beam characterization and measurement of propagation attributes</i>, Proc. SPIE 1414, 21–32 (1991).</p></details>
+
+<p>At higher temperatures the peak shifts toward shorter wavelengths. The frequency spectrum peaks at a different point because equal frequency intervals span unequal wavelength intervals.</p>
+<details><summary>How the two models connect</summary><p>The left panel uses pᵢ = gᵢ exp(−Eᵢ/kT) / Z, with Eᵢ = iΔE and g₀ = 1. Z is the sum of those weights.</p>
+<p>For a radiation mode the allowed excitation energies are nhν, with no upper cutoff. Summing its Boltzmann weights gives a mean photon occupation of 1/[exp(hν/kT) − 1]. Including the mode density and expressing radiance per wavelength gives Bλ = (2hc²/λ⁵)/[exp(hc/λkT) − 1].</p>
+<p>The wavelength maximum satisfies 5(1 − exp(−x)) = x with x = hc/(λkT) ≈ 4.965114. The left panel’s finite ladder is a separate teaching model.</p></details></article></main>
+<footer><p id="taylor"><b>Σ · Statistics reference</b>　John R. Taylor, <a href="https://mitpress.mit.edu/9781940380087/an-introduction-to-error-analysis/" target="_blank" rel="noopener"><i>An Introduction to Error Analysis</i></a>, 3rd ed. (2022), Chapter 10, §10.3.</p>All values are simulated. The camera records detector counts and does not determine this spectrum or an absolute temperature. <a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener">NIST · CODATA constants</a> · <a href="https://ntrs.nasa.gov/citations/19700019230" target="_blank" rel="noopener">NASA · CO₂ laser lines</a></footer>
+<script>
+const $=id=>document.getElementById(id), val=id=>+$(id).value
+const line=(x,y,u,v,c='#476070')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="1.6"/>'
+const txt=(x,y,t)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'">'+t+'</text>'
+const b=2897.771955,k=0.08617333262145
+function radiance(l,T){return 1.191042972e8/l**5/Math.expm1(14387.768775/(l*T))}
+function save(name,rows){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+let temperature=300
+const choices=[[1,'1 K'],[2.725,'Cosmic background · 2.725 K'],[10,'10 K'],[77,'77 K'],[273.15,'0 °C'],[293.15,'20 °C'],[300,'300 K'],[310.15,'Body · 37 °C'],[373.15,'100 °C'],[600,'600 K'],[1200,'1,200 K'],[3000,'3,000 K'],[5778,'Sun · 5,778 K'],[10000,'10,000 K'],[50000,'50,000 K'],[100000,'100,000 K'],[200000,'White dwarf · 200,000 K'],[1000000,'Neutron star · 1 million K']]
+for(const [t,label] of choices){
+ const el=document.createElement('button');el.textContent=label;el.dataset.k=t;el.onclick=()=>setT(t);$('choices').append(el)
+}
+function setT(t){
+ if(!Number.isFinite(t)||t<1.7e-7||t>2030000000)t=temperature
+ temperature=t;$('temp').value=Math.log10(t);$('exact').value=t
+ $('temp').setAttribute('aria-valuetext',t+' kelvin')
+ $('celsius').textContent=(t-273.15).toFixed(t<.001?9:2)+' °C'
+ $('contextNote').textContent=t===1.7e-7?'JILA measured atomic velocities. The 17 km peak is an ideal blackbody prediction only.':t===2030000000?'SGR 1806−20 · Average blackbody fit to the initial flare spike, not an astronomical record.':'Logarithmic temperature scale'
+ for(const el of $('choices').children)el.setAttribute('aria-pressed',Number(el.dataset.k)===t)
+ draw()
+}
+function installTip(container,button){
+ const info=$(container),help=$(button)
+ help.onclick=()=>{
+  if(button==='minHelp')setT(1.7e-7)
+  if(button==='maxHelp')setT(2030000000)
+  const wasOpen=info.classList.contains('open')
+  info.className=wasOpen?'hint closed':'hint open'
+ }
+ info.onmouseleave=()=>{if(!info.classList.contains('open'))info.className='hint'}
+ info.onfocusin=()=>info.classList.remove('closed')
+ info.onfocusout=()=>{info.className='hint'}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')info.className='hint closed'})
+ document.addEventListener('pointerdown',e=>{if(!info.contains(e.target))info.className='hint'})
+}
+installTip('minimum','minHelp');installTip('info','help');installTip('maximum','maxHelp');installTip('sampleHint','sampleHelp')
+function energy(e){return e<1e-9?(e*1e12).toPrecision(4)+' peV':e<1e-6?(e*1e9).toPrecision(4)+' neV':e<.001?(e*1e6).toPrecision(4)+' µeV':e>=1000?(e/1000).toPrecision(4)+' keV':e>=1?e.toPrecision(4)+' eV':(1000*e).toPrecision(4)+' meV'}
+function draw(){
+ const T=temperature,d=val('gap'),N=val('n'),g=val('g'),p=b/T
+ $('kelvin').textContent=T+' K';$('spacing').textContent=d+' meV'
+ const [factor,symbol]=p>=1e9?[1e-9,'km']:p>=1e6?[1e-6,'m']:p>=1000?[.001,'mm']:p>=1?[1,'µm']:p>=.001?[1000,'nm']:[1e6,'pm']
+ $('peak').textContent=(p*factor).toPrecision(5)+' '+symbol+' at '+(T<1e-6?(T*1e9).toPrecision(5)+' nK':T<.001?(T*1e6).toPrecision(5)+' µK':T.toLocaleString('en-US',{maximumSignificantDigits:9})+' K')
+ $('energy').textContent='Thermal energy kBT = '+energy(k*T/1000)+' · Photon energy hc/λₘₐₓ = '+energy(1.239841984/p)
+ const levels=Array.from({length:8},(_,i)=>i),sum=a=>a.reduce((x,y)=>x+y,0)
+ const weights=levels.map(i=>(i?g:1)*Math.exp(-i*d/(k*T))),Z=sum(weights),P=weights.map(w=>w/Z)
+ const counts=levels.map(()=>0)
+ for(let j=0;j<N;j++){let u=Math.random(),i=0;while(i<7&&u>=P[i])u-=P[i++];counts[i]++}
+ let s='',res='Level   Nᵢ    Residual    SD\n',rows=[['T_K','N','gap_meV','level','energy_meV','degeneracy','probability','sample_count','residual_count','sd_count']]
+ const top=Math.ceil(10*Math.max(...P,...counts.map(c=>c/N)))/10
+ for(let j=0;j<=4;j++){let y=225-j*50;s+=line(55,y,500,y)+txt(27,y+5,+(25*j*top).toFixed(1)+'%')}
+ levels.forEach(i=>{
+ let x=83+55*i,h=200*counts[i]/N/top,y=225-200*P[i]/top
+ s+='<rect x="'+(x-17)+'" y="'+(225-h)+'" width="34" height="'+h+'" fill="#75ded2"/>'+line(x-21,y,x+21,y,'#ffc271')+txt(x,247,i*d)
+ let r=counts[i]-N*P[i],sd=Math.sqrt(N*P[i]*(1-P[i]))
+ res+=i+String(counts[i]).padStart(9)+r.toFixed(2).padStart(10)+sd.toFixed(2).padStart(8)+'\n'
+ rows.push([T,N,d,i,i*d,i?g:1,P[i],counts[i],r,sd])
+ })
+ $('example').textContent='Ground state · '+counts[0].toLocaleString('en-US')+' of '+N.toLocaleString('en-US')+' particles sampled ('+(100*counts[0]/N).toFixed(2)+'%). Predicted '+(100*P[0]).toFixed(2)+'%, or '+(N*P[0]).toFixed(1)+' particles on average.'
+ $('bars').innerHTML=s+txt(270,272,'Energy (meV)');$('res').textContent=res
+ const mu=sum(levels.map(i=>P[i]*i*d)),v=sum(levels.map(i=>P[i]*(i*d-mu)**2))
+ $('stats').textContent='Theory · ground state '+(100*P[0]).toFixed(2)+'% · mean '+mu.toFixed(2)+' meV · variance '+v.toFixed(2)+' meV² · SD '+Math.sqrt(v).toFixed(2)+' meV'
+ $('export').onclick=()=>save('populations-'+T+'K',rows)
+ let spectrum=[['T_K','wavelength_um','B_W_m-2_sr-1_um-1','relative_B','peak_um']],points=[]
+ const unit=10**Math.floor(Math.log10(p/2)),tick=unit*[1,2,2.5,5,10].find(v=>v*unit>=p/2)
+ const limit=6*tick
+ const X=l=>48+448*l/limit,Y=r=>262-210*r,max=radiance(p,T)
+ s=''
+ for(let i=0;i<=4;i++)s+=line(48,Y(i/4),496,Y(i/4))+txt(22,Y(i/4)+5,i/4)
+ for(let i=0;i<=6;i++)s+=txt(X(i*tick),285,+(i*tick*factor).toPrecision(5))
+ const visible=10.6<=limit
+ if(visible)s+='<path d="M'+X(10.6)+' 46V262" stroke="#cabaff" stroke-width="3" stroke-dasharray="5 4"/>'
+ $('laser').textContent=(visible?'┄ CO₂ laser line at 10.6 µm':'CO₂ line at 10.6 µm outside this view')+' · Wavelength axis rescales with T.'
+ const wavelengths=Array.from({length:2000},(_,i)=>(i+1)*limit/2000)
+ wavelengths.push(p);if(visible)wavelengths.push(10.6)
+ for(const l of [...new Set(wavelengths)].sort((a,b)=>a-b)){let r=radiance(l,T);points.push(X(l)+','+Y(r/max));spectrum.push([T,l,r,r/max,p])}
+ $('curve').innerHTML=s+'<polyline points="'+points.join(' ')+'" stroke="#75ded2" stroke-width="3" fill="none"/>'+line(X(p),42,X(p),262,'#ffc271')+txt(X(p),30,(p*factor).toPrecision(4)+' '+symbol)+txt(270,311,'Wavelength ('+symbol+')')
+ $('shift').textContent='Peak radiance '+max.toPrecision(4)+' W m⁻² sr⁻¹ µm⁻¹'
+ $('save').onclick=()=>save('spectrum-'+T+'K',spectrum)
+}
+for(const id of ['gap','n','g'])$(id).oninput=draw
+$('temp').oninput=()=>setT(Math.max(1.7e-7,Math.min(2030000000,Number((10**val('temp')).toPrecision(6)))))
+$('exact').onchange=()=>setT(val('exact'))
+$('exact').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+$('again').onclick=draw;setT(300)
+</script></html>
