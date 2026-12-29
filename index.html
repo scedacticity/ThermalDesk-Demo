@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Big Science from a small camera · Thermal Desk</title>
+<title>Big Science from a small camera · Thermal Desk simulation</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1117;color:#edf2f7;font:14px system-ui,sans-serif}
 main{max-width:1440px;margin:auto;padding:20px 26px}header,.row,.actions,.stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1{font-size:21px;letter-spacing:-.65px;margin:0 6px 0 0}#status{color:#72e5cd}.push{margin-left:auto}
@@ -17,33 +17,156 @@ select{width:132px;padding:6px}input[type=number]{width:92px;padding:6px}input[t
 .actions{margin-top:12px}.hint{line-height:1.5;margin:9px 0}#note{color:#ffcd87;min-height:22px;margin-top:9px}#bar{height:8px;border-radius:3px;margin:15px 0 4px}
 #range{display:flex;justify-content:space-between;font:12px monospace;color:#bbc9d6}
 @media(max-width:900px){.grid{grid-template-columns:1fr}#image{height:52vh}main{padding:12px}}
-a{color:#8ae6d3;font-weight:600}footer{color:#a2b5c7;line-height:1.6;margin-top:18px}.grid>*{min-width:0}.grid label{flex-wrap:wrap}#scene{width:145px}@media(max-width:500px){#image{min-height:0;height:72vw}.push{margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr)}}</style>
+#lab{background:#10202c;color:white;width:96vw;height:95vh;max-width:1300px;border:1px solid #527082;padding:0;border-radius:14px}
+#lab::backdrop{background:#000b}
+#lab[open]{display:flex;flex-direction:column}
+#lab iframe{flex:1;width:100%;border:0}
+#lab .row{padding:10px 18px;background:#192f3f}
+
+button,button.primary,button.sigma,select,input[type=number]{
+ color:#101010;background:#f6f3e9;border:1px solid #ccc8bb;
+ font-weight:650;opacity:1;color-scheme:light
+}
+#source{width:144px}summary{cursor:pointer;color:#88dfce}
+button, .presets button{font-size:15px;line-height:1.35}
+button{padding:8px 10px}
+button.primary,button[aria-pressed=true]{background:#8cebd1;border-color:#8cebd1;color:#101010}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #17634e}
+button#quit,button.active{background:#ffb9aa;color:#101010;border-color:#ffb9aa}
+button:hover:not(:disabled),button.sigma:hover,select:hover:not(:disabled){background:#ffe095;color:#101010;border-color:#ffe095}
+button:active:not(:disabled){background:#ffcb61;color:#101010}
+button:disabled,select:disabled,input[type=number]:disabled{background:#c5c5c5;color:#252525;-webkit-text-fill-color:#252525;opacity:1;border:1px dashed #555;cursor:default}
+button:focus-visible,button.sigma:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffe095;outline-offset:3px;color:#101010}
+
+#saveSettings,#defaults{padding-inline:8px}
+
+@media(min-width:901px){
+ aside{position:sticky;top:12px;max-height:calc(100vh - 116px);min-height:160px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding:15px 12px 15px 16px}
+ aside::-webkit-scrollbar{width:12px}
+ aside::-webkit-scrollbar-track{background:#172633}
+ aside::-webkit-scrollbar-thumb{background:#82dac9;border:2px solid #172633;border-radius:8px}
+ aside:focus-visible{outline:2px solid #82dac9}
+}
+
+/* Preserve label contrast even with native browser button styling. */
+#live,#saveSettings,#coolNUC,#warmNUC{
+ appearance:none;-webkit-appearance:none;color:#000;-webkit-text-fill-color:#000;
+ font-weight:700;text-shadow:none;opacity:1
+}
+#live:disabled,#saveSettings:disabled,#coolNUC:disabled,#warmNUC:disabled{
+ background:#d7d7d7;border:2px dashed #555;cursor:not-allowed
+}
+
+#lo,#hi,#kernel{
+ color:#000;-webkit-text-fill-color:#000;background:#f6f3e9;
+ font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;opacity:1
+}
+#lo:disabled,#hi:disabled,#kernel:disabled{
+ color:#000;-webkit-text-fill-color:#000;background:#d7d7d7;
+ border:1px dashed #555;opacity:1
+}
+#kernel option{color:#000;background:#f6f3e9}
+#range{font-size:14px;font-weight:700;color:#fff;gap:8px;flex-wrap:wrap}
+#range span:last-child{margin-left:auto}
+#cursorTools{padding:10px 14px;background:#172532;color:#fff}
+#cursorTools button,#refTemp{font-size:16px;font-weight:700;color:black;-webkit-text-fill-color:black}
+#cursorTools button[aria-pressed=true]{background:#8cebd1;text-decoration:underline;text-underline-offset:3px}
+#uC,#uF{min-width:60px}
+#unitStatus{color:#a2f2de;font-size:15px}
+#calPanel{margin-top:8px}
+#calPanel .hint{color:#e1ebf2;font-size:14px;margin:6px 0}
+#calPanel summary{font-weight:650}
+
+button,select,input[type=number]{
+ color-scheme:only light!important;color:#000!important;-webkit-text-fill-color:#000!important;
+ background:#fff9e9!important;border:2px solid #c1b69b!important;opacity:1!important;
+ font-weight:700!important;text-shadow:none!important;filter:none!important
+}
+button{appearance:none!important;-webkit-appearance:none!important}
+button.primary,button[aria-pressed=true],button:hover:not(:disabled){background:#ffdf79!important;border-color:#f6c649!important}
+button.active,button#quit{background:#ffbda6!important}
+button:disabled,select:disabled,input[type=number]:disabled{background:#dedede!important;border:2px dashed #666!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+.effect{font-size:13px;line-height:1.4;color:#e3edf6;margin:6px 0 10px}
+.effect b,.outputs b{color:#91f6e1}
+.effect.data b,.outputs .data b{color:#ffdb8a}
+.outputs{line-height:1.5;color:#edf5fa;margin-top:10px;padding:10px 14px;border:1px solid #374f60;border-radius:10px;background:#14212d}
+.outputs summary{cursor:pointer;font-weight:650;color:#bcdbff;margin-top:4px}
+.outputs summary:focus-visible{outline:2px solid #fff}
+.outputs p{margin:6px 0}
+</style>
 <main>
-<header><div><small>THERMAL DESK</small><h1>Big Science from a small camera</h1></div><span id="status">● Simulated Seek CompactXR · 207 × 154</span><div class="push row"><label>Scene <select id="scene"><option>Hot mug</option><option>Moving spot</option><option>Uniform field</option></select></label><a href="physics.html">Boltzmann &amp; Wien ↗</a></div></header>
+<header><div><b style="color:#93f3da">THERMAL DESK · 5.19 SIMULATION</b><h1>Big Science from a small camera</h1></div>
+<div class="row push"><label>Scene<select id="scene"><option>Hot mug</option><option>Moving spot</option><option>Uniform field</option><option>Cool reference</option><option>Warm reference</option></select></label>
+<a href="physics.html" style="color:#92f3e1;font-weight:700">Physics lab ↗</a><button id="reset">Restart</button></div></header>
+<p style="line-height:1.45;color:#d5e9f2">Explore how a thermal detector measures radiation, noise and temperature. All scenes, temperatures and readings are simulated locally. No camera required.</p>
 <div class="grid"><div>
-<div class="box"><canvas id="image" width="828" height="616"></canvas>
+<div class="box">
+<div id="cursorTools">
+<div class="row" role="group" aria-label="Cursor units"><b>Cursor units</b>
+<button id="uCounts" aria-pressed="false">Counts</button>
+<button id="uC" aria-pressed="false">°C</button>
+<button id="uF" aria-pressed="true">°F</button>
+<span id="unitStatus" role="status"></span></div>
+<div id="xrCenter" style="color:#a2f5df;font-weight:600;font-variant-numeric:tabular-nums" title="Synthetic temperatures for this demo only.">Simulated center · starting</div>
+<details id="calPanel"><summary style="cursor:pointer;color:#88dfce">Calibrate temperature</summary>
+<p class="hint">After warm-up, use two stable, high-emissivity targets with independently measured surface temperatures bracketing your scene. Fill the crosshair area and let counts settle. Save the cooler target first, then the warmer one.</p>
+<div class="row"><label><span id="surfaceLabel">Surface °C</span><input type="number" step="any" id="refTemp"></label>
+<button id="setRef">Set cool reference</button><button id="clearSpot">Reset temperatures</button></div>
+<div class="hint" id="refsSpot">No references saved.</div>
+<p class="hint">The two-point line extends below and above the references. Extrapolated readings are less reliable, especially far from either reference. Use similar surfaces over a narrow range. Drift and reflections affect accuracy. Recheck often. Reconnecting or changing the flat field clears both references.</p>
+</details></div><canvas id="image" width="828" height="616"></canvas>
 <div class="stats" id="stats"></div>
 <div class="trace"><div class="row">Mean signal <small>last 150 frames</small><small class="push" id="extrema"></small></div><canvas id="curve" width="1000" height="100"></canvas></div></div>
-<div class="actions"><button id="snap">Snapshot · S</button><button id="video">Record video · V</button><button id="reset">Reset view</button><button id="freeze">Freeze · Space</button></div>
+<div class="actions"><button id="snap" title="Save the thermal image with capture details as a PNG in browser downloads">Snapshot · S</button><button id="windowPNG" title="Save the full camera dashboard as a PNG in browser downloads">Capture window · W</button><button id="video" title="Records the thermal image including filters and overlays. Format depends on browser support.">Record video · V</button><button disabled title="Desktop camera required">Record raw</button><button id="freeze" title="Holds the view. Raw recording and radiometry continue.">Freeze · Space</button></div>
+<div class="outputs"><b>Try an experiment</b> · Freeze the mug and change the palette or scale. Which temperatures change? Then try Uniform field and compare Spatial SD with Processed SD as you change the filters.
+<details><summary>Try calibration and recording</summary><p>For two-point temperature calibration, select Two-point and °C. Use Cool reference (20 °C) and Warm reference (40 °C). Wait for each signal to settle. For NUC or Flat field, the simulation automatically supplies uniform frames during the 100-frame capture.</p><p>Snapshot, Capture window and Record video save simulated images in your browser. Hardware connection, location, raw packets, HTI logging and local folders require the desktop app.</p></details></div>
 <div id="note" role="status"></div></div>
-<aside><section><h2>Display</h2>
+<aside tabindex="0" aria-label="Camera settings"><section><div class="row"><button id="saveSettings" class="primary" title="Restore these display and averaging choices at startup. Calibration and flat field last for this session only.">Save settings</button><button id="defaults" title="Apply original display settings. Save settings to keep them.">Defaults</button></div><div class="effect"><b>Viewer preferences</b> · Saved for startup. NUC and flat field last for this session only.</div><div id="saveStatus" role="status" class="hint"></div></section><section><h2>Radiometry study</h2>
+<div id="housingValue" style="font-weight:bold"></div><div id="housingStatus"></div><div id="deviceCode" class="hint"></div><div class="hint">Simulated counts use 20 counts per °C above a 20 °C reference. No hardware calibration is implied.</div><button disabled>Log HTI · desktop only</button></section><section><h2>Crosshair · Reference and units</h2><div class="effect"><b>Overlay</b> · Changes cursor values in the view, images and video. Logged counts stay unchanged.</div><label>Reference<select id="source"><option value="seek">Simulated XR</option><option value="manual">Two-point</option></select></label>
+<div id="sourceInfo" class="hint"></div>
+</section><section><h2>Two-point correction · NUC</h2><div class="effect"><b>Image and statistics</b> · Changes frame statistics and manual cursor readings. Simulated XR uses the original shutter signal.</div><div id="nucState" class="hint" style="color:#ffc271">Two-point NUC off · no map</div><div class="row"><button id="coolNUC">1 · Cool</button><button id="warmNUC" disabled>2 · Warm</button></div>
+<div class="hint" id="nucInfo" role="status"></div>
+<label>Apply two-point NUC<input id="nucOn" type="checkbox" disabled></label>
+<div class="hint" id="nucSD"></div>
+<details><summary>How to capture NUC</summary><p class="hint">After warm-up, fill the image with a uniform matte surface at each level. Keep still for 100 frames each. Use the same material. No temperature entry needed.</p>
+<div class="hint">Compare on a third uniform surface. Changing correction clears temperature references. Clear or reconnect removes the maps.</div></details></section><section><h2>Display</h2><div class="effect"><b>Appearance only</b> · Colors, contrast and orientation carry through to snapshots and video. Counts stay unchanged.</div>
 <label>Palette<select id="palette"><option>Inferno</option><option>White hot</option><option>Black hot</option><option>Iron</option><option>Ocean</option></select></label>
 <label>Scale<select id="scale"><option>Linear</option><option>Log</option><option>Inverse log</option></select></label>
-<label id="strengthRow" title="Log expands low counts. Inverse log expands high counts. Strength affects display only. Gonzalez & Woods, Digital Image Processing, §3.2." style="display:none">Strength<select id="strength"><option value="2">Mild</option><option value="9" selected>Medium</option><option value="99">Strong</option></select></label>
+<label id="strengthRow" title="Dimensionless k controls the curvature of the display transfer function. x is the count normalized from Low to High. Log maps x to ln(1+kx)/ln(1+k). Inverse log maps x to ((1+k)^x−1)/k. Raw counts are unchanged. See Gonzalez and Woods, Digital Image Processing, 4th ed., §3.2." style="display:none">Curve parameter k<select id="strength" style="width:92px"><option value="2">k = 2</option><option value="9" selected>k = 9</option><option value="99">k = 99</option></select></label>
+<div id="curveFormula" class="hint"></div>
 <label>Rotation<select id="rotation"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
 <label>Auto contrast<input id="auto" type="checkbox" checked></label>
 <div class="row"><label>Low <input id="lo" type="number" value="16000" disabled></label><label>High <input id="hi" type="number" value="16600" disabled></label></div>
 <div id="bar"></div><div id="range"></div>
-</section><section><h2>Display corrections</h2>
-<label>Averaging<select id="avg"><option>1</option><option selected>4</option><option>8</option><option>16</option></select></label>
-<label>Hot / cold pixels<input type="checkbox" id="hot"></label>
-<label>Column stripes<select id="col"><option>Off</option><option>Original</option><option>Adaptive</option></select></label>
-<div class="hint" id="replaced"></div><div class="row"><button id="flat">Flat field · F</button><button id="clear">Clear</button></div>
-<div class="hint" id="flatinfo">Flat field samples 100 simulated uniform frames.</div>
+</section><section><h2>Crosshair and contours</h2><div class="effect"><b>Overlays</b> · Visible markers and contours appear in snapshots and video.</div>
+<label title="Mean of valid central pixels after temporal averaging, before spatial filters. Visible in saved images and video.">Show crosshair<input type="checkbox" id="spotOn" checked></label>
+<label>High / low markers<input id="peaks" type="checkbox" checked></label>
+<div class="hint" style="color:#dbe9ef">High and Low use valid pixels from the selected signal after hot pixel correction, before stripe and spatial filters. Case is the estimated camera housing temperature. See the status above the image and in Radiometry for calibration limits.</div>
+<label id="bandsRow" title="Full range divides the current scene into eight equal intervals. Fixed steps follow multiples of the selected value.">Contours<select id="bands"><option value="0">Off</option><option value="auto">Full range</option><option value="25">25 counts</option><option value="50">50 counts</option><option value="100">100 counts</option></select></label>
+<label id="isoRow" style="display:none">Isotherms<select id="iso"><option value="0">Off</option><option value="auto">Full range</option><option value="1">1 °C</option><option value="2">2 °C</option><option value="5">5 °C</option><option value="10">10 °C</option></select></label>
+<div id="isoInfo" class="hint"></div>
+</section><section><h2>Averaging and filters</h2>
+<div class="effect"><b>Image and Processed SD</b> · Temporal averaging also affects cursor values. The mean trace and Spatial SD use single frames.</div>
+<label title="Average each detector pixel over recent frames.">Temporal averaging<select id="avg"><option>1</option><option selected>4</option><option>8</option><option>16</option></select></label>
+<div class="effect"><b>Spatial filters and edges</b> leave cursor readings unchanged.</div><label>Spatial averaging<select id="spatial"><option value="off">Off</option><option value="median">Median</option><option value="gaussian">Gaussian</option><option value="box">Mean</option></select></label>
+<label title="Width and height in detector pixels. Applies to spatial averaging.">Kernel<select id="kernel"><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option></select></label>
+<label title="Laplacian magnitude after the selected averaging. Uses an automatic display range.">Laplacian edge view<input type="checkbox" id="edges"></label>
+<div id="filterHelp" class="hint"></div>
+<div class="effect"><b>Pixel replacement</b> affects the image, Processed SD and high/low markers.</div><label>Hot / cold pixels<input type="checkbox" id="hot" checked></label>
+<h2 style="margin-top:18px">Stripe offset correction</h2><div class="effect"><b>Image and Processed SD</b> · Axis and technique leave cursor values and raw recording unchanged.</div>
+<label>Detector axis<select id="axis" style="width:144px"><option>Columns</option><option>Rows</option><option>Bidirectional</option><option>Off</option></select></label>
+<label title="Adaptive excludes steep differences and limits offsets. Median offset compares four neighbors. Original uses two neighbors.">Technique<select id="col" style="width:144px"><option>Original</option><option selected>Adaptive</option><option>Median offset</option></select></label>
+<div class="hint" id="axisInfo"></div>
+<div class="hint">Long straight features can fade. Compare with Off on a frozen frame.</div>
+<div class="hint" id="replaced"></div></section><section><h2>Single flat field</h2>
+<div class="effect"><b>Image and statistics</b> · Affects manual cursor readings and visual recordings. Capturing a flat field replaces NUC. Clear removes both maps.</div><div class="row"><button id="flat">Flat field · F</button><button id="clear">Clear</button></div>
+<div class="hint" id="flatinfo">Aim at a uniform surface for 100 frames.</div>
+
 </section><section><h2>Reference diagnostics</h2>
 <div id="diagnostics">Waiting for input</div>
-<div class="hint">Spatial SD uses one corrected frame. Processed SD includes averaging and filters. Both use valid pixels in counts.</div>
-</section></aside></div><footer>Thermal Desk · David Knapp, project lead · GPT-6.3, AI co-investigator<br>Simulated detector counts generated in your browser. No camera, uploads or temperature calibration. The desktop project builds on <a href="https://github.com/OpenThermal/libseek-thermal">Maarten Vandersteegen’s libseek-thermal</a>.</footer></main>
+<div class="hint">Spatial SD uses one corrected frame. Processed SD includes temporal and spatial averaging. In Laplacian mode it measures edge response. Both use valid pixels in counts.</div>
+</section></aside></div><footer class="hint">Thermal Desk · David Knapp, project lead · GPT-6.3, AI co-investigator. Desktop work builds on <a style="color:#91f6e1" href="https://github.com/OpenThermal/libseek-thermal">OpenThermal/libseek-thermal</a>. <a style="color:#91f6e1" href="https://github.com/scedacticity/ThermalDesk-Demo">About this demo</a></footer></main>
 <script>
 const $=id=>document.getElementById(id)
 const canvas=$('image'),ctx=canvas.getContext('2d'),tiny=document.createElement('canvas')
@@ -63,6 +186,7 @@ function colors(){
  const p=palettes[$('palette').value]
  const scale=$('scale').value,strength=+$('strength').value
  $('strengthRow').style.display=scale==='Linear'?'none':'flex'
+ $('curveFormula').textContent=scale==='Linear'?'':(scale==='Log'?'y = ln(1 + kx) / ln(1 + k)':'y = [(1 + k)ˣ − 1] / k')+' · x is normalized signal. Applies to the view, snapshots and video.'
  lut=Array.from({length:4097},(_,i)=>{
   const mapped=transfer(i/4096,scale,strength)
   const pos=mapped*(p.length-1),k=Math.min(p.length-2,Math.floor(pos)),f=pos-k
@@ -74,10 +198,32 @@ function colors(){
 colors()
 let run=-1,seq=0,mode='',mask,ref,valid,flat,sum,left=0,history=[],queue=[],frozen=false,frame=null,rec=null,chunks=[],times=[],capturing=false
 function note(s){$('note').textContent=s}
-async function post(ext,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Thermal-Desk-simulation.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return a.download}
+async function post(action,body){
+ if(action==='settings'){localStorage.setItem('td-demo519',body);return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(body)
+ a.download='Thermal-Desk-simulation-'+Date.now()+'-'+action+'.'+(action==='window'?'png':action)
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return a.download
+}
+let housingProfile=null,caseC=null,caseExtra=false
+function showHousing(code){
+ caseC=code?25:null
+ $('housingValue').textContent=code?'Simulated case · 25 °C / 77 °F':'Starting simulation'
+ $('housingStatus').textContent='Synthetic sensor · 8 frames/s'
+}
+let referenceCode=null
+function resetSensor(){
+ $('xrCenter').style.color='#a2f5df'
+ $('xrCenter').textContent='Simulated center · starting'
+ referenceCode=null
+ showHousing(null)
+ $('deviceCode').textContent='Waiting for sensor data'
+}
 function reset(){
+ clearNUC();resetSensor()
+ clearSpot()
  mask=ref=flat=sum=frame=null;left=0;queue=[];history=[];times=[];frozen=false
- $('freeze').textContent='Freeze · Space';$('flatinfo').textContent='Flat field samples 100 simulated uniform frames.'
+ $('freeze').textContent='Freeze · Space';$('flatinfo').textContent='Aim at a uniform surface for 100 frames.'
  $('replaced').textContent='';$('stats').textContent='';$('extrema').textContent='';$('range').textContent=''
  $('curve').width=$('curve').width
  ctx.clearRect(0,0,canvas.width,canvas.height)
@@ -130,25 +276,155 @@ function drawTrace(){
  plot.stroke()
 }
 window.addEventListener('resize',()=>{if(!frozen)drawTrace()})
+// Fit corrected count = meanCool + (count - pixelCool) * meanSpan / pixelSpan.
+// The two targets establish relative response only. Never use smoothed pixels.
+let nuc=null,cool=null,collecting=null
+function showNUC(){
+ const active=nuc&&$('nucOn').checked
+ $('nucState').textContent=active?'Two-point NUC on · image corrected':nuc?'Two-point NUC off · map available':'Two-point NUC off · no map'
+ $('nucState').style.color=active?'#91f6e1':'#ffc271'
+}
+function clearNUC(){
+ nuc=cool=collecting=null;showNUC()
+ $('nucOn').checked=false
+ $('nucOn').disabled=$('warmNUC').disabled=true
+ $('nucSD').textContent=$('nucInfo').textContent=''
+}
+clearNUC()
+function changedCorrection(){
+ showNUC()
+ clearSpot();lastDisplay=-Infinity;queue=[];history=[]
+ $('curve').width=$('curve').width
+}
+function startNUC(which){
+ if(mode!=='live'||!frame||frozen||performance.now()-lastDisplay>1500)return note('Wait for a live, unfrozen frame.')
+ if(left||collecting)return note('Finish the current capture or click Clear.')
+ if(which==='warm'&&!cool)return note('Capture a cool surface first.')
+ if(which==='cool')cool=null
+ $('warmNUC').disabled=true
+ collecting={which,n:0,sum:new Float64Array(N),low:Infinity,high:-Infinity}
+ $('nucInfo').textContent='Simulating 100 uniform frames.'
+ note('')
+}
+function fitNUC(c,w){
+ let cm=0,span=0
+ for(let i=0;i<N;i++)if(mask[i]){cm+=c[i];span+=w[i]-c[i]}
+ cm/=valid;span/=valid
+ if(span<100)throw Error('Need at least 100 counts of separation. Retry the warmer target.')
+ // Check overlapping tiles, including the edges. A coherent change in
+ // response can be a target edge or reflection. Do not fit it as gain.
+ const median=a=>a.sort((x,y)=>x-y)[a.length>>1]
+ const spans=[]
+ for(let i=0;i<N;i++)if(mask[i])spans.push(w[i]-c[i])
+ const typical=median(spans)
+ if(!(typical>=100))throw Error('Typical separation below 100 counts. Retry Warm.')
+ for(let y=0;y<H-4;y+=4)for(let x=0;x<W-4;x+=4){
+  const tile=[]
+  for(let r=y;r<Math.min(y+8,H);r++)for(let k=x;k<Math.min(x+8,W);k++){
+   const i=r*W+k
+   if(mask[i])tile.push(w[i]-c[i])
+  }
+  if(tile.length>=16&&Math.abs(median(tile)-typical)>.18*typical)
+   throw Error('Map rejected. Uneven response near detector column '+(x+1)+', row '+(y+1)+'. Check the edges and retry Warm. If it repeats, redo both targets.')
+ }
+ const gain=new Float32Array(N).fill(1),offset=new Float32Array(N)
+ let fallback=0
+ for(let i=0;i<N;i++)if(mask[i]){
+  let delta=w[i]-c[i]
+  if(Math.abs(delta-typical)>.35*typical){
+   fallback++
+   const nearby=[],x=i%W,y=Math.floor(i/W)
+   for(let r=Math.max(0,y-2);r<=Math.min(H-1,y+2);r++)
+    for(let k=Math.max(0,x-2);k<=Math.min(W-1,x+2);k++){
+     const j=r*W+k,d=w[j]-c[j]
+     if(mask[j]&&Math.abs(d-typical)<=.35*typical)nearby.push(d)
+    }
+   if(nearby.length<3)throw Error('Map rejected. Cluster of inconsistent pixels. Check both targets.')
+   delta=median(nearby)
+  }
+  gain[i]=span/delta
+  offset[i]=cm-c[i]*gain[i]
+ }
+ if(fallback>valid*.05)throw Error('Inconsistent pixel responses. Repeat with uniform targets.')
+ return {gain,offset,span,fallback}
+}
+function collectNUC(a){
+ const q=collecting
+ let mean=0
+ for(let i=0;i<N;i++)if(mask[i]){q.sum[i]+=a[i];mean+=a[i]}
+ q.low=Math.min(q.low,mean/valid);q.high=Math.max(q.high,mean/valid)
+ $('nucInfo').textContent=q.which+' · '+(++q.n)+' / 100'
+ if(q.n<100)return
+ collecting=null
+ $('warmNUC').disabled=!cool
+ if(q.high-q.low>50){
+  $('nucInfo').textContent='Mean moved over 50 counts. Let the camera settle and repeat this target.'
+  return
+ }
+ const target=q.sum.map(x=>x/100)
+ if(q.which==='cool'){
+  cool=target
+  $('warmNUC').disabled=false
+  $('nucInfo').textContent='Cool saved. Click 2 · Warm for a simulated warm field.'
+  return
+ }
+ try{nuc=fitNUC(cool,target)}
+ catch(e){$('nucInfo').textContent=e.message+(nuc?' Previous map retained.':'');return}
+ flat=null
+ $('warmNUC').disabled=false
+ $('nucOn').disabled=false
+ $('nucOn').checked=true
+ changedCorrection()
+ $('flatinfo').textContent='Single flat field off.'
+ $('nucInfo').textContent='Span '+nuc.span.toFixed(1)+' counts · '+nuc.fallback+' gains estimated from neighbors. Cool retained for a Warm retry until Clear or reconnect.'
+ note('Two-point correction applied. Check a third uniform surface.')
+}
+function applyNUC(a){
+ let sum=0,sq=0,sum2=0,sq2=0
+ const enabled=$('nucOn').checked
+ for(let i=0;i<N;i++)if(mask[i]){
+  const v=a[i],y=v*nuc.gain[i]+nuc.offset[i]
+  sum+=v;sq+=v*v;sum2+=y;sq2+=y*y
+  if(enabled)a[i]=y
+ }
+ const sd=(s,q)=>Math.sqrt(Math.max(0,q/valid-(s/valid)**2)).toFixed(2)
+ $('nucSD').textContent='Spatial SD · same frame, counts: off '+sd(sum,sq)+' / on '+sd(sum2,sq2)
+}
+$('coolNUC').onclick=()=>startNUC('cool')
+$('warmNUC').onclick=()=>startNUC('warm')
+$('nucOn').onchange=()=>{
+ if(frozen){$('nucOn').checked=!$('nucOn').checked;return note('Resume before changing correction.')}
+ changedCorrection()
+}
+
 function consume(p,time){
  const id=p[10]
  if(id===4){
+  clearNUC();flat=sum=null;left=0;resetSensor();clearSpot()
   mask=crop(p);valid=mask.reduce((n,v)=>n+(v>0),0);ref=null;queue=[]
   if(mode==='demo'){history=[];times=[]}
   return
  }
- if(id===1){ref=crop(p);return}
+ if(id===1){referenceCode=p[1];ref=crop(p);return}
  if(id!==3||!ref||!mask||!valid)return
  const a=crop(p)
  for(let i=0;i<N;i++)a[i]+=16384-ref[i]
+ // Same masked center and shutter subtraction as desk.py, before any viewer corrections.
+ a.xrDelta=centerMean(a,mask)
+ if(a.xrDelta!==null)a.xrDelta-=16384
+ a.xrCode=p[1]
+ if(collecting)collectNUC(a)
  if(left){
   for(let i=0;i<N;i++)sum[i]+=a[i]
   left--
   $('flatinfo').textContent='Hold still · '+(100-left)+' / 100'
   if(!left){
-   flat=sum;queue=[];history=[];note('Flat field applied.');for(let i=0;i<N;i++)flat[i]=flat[i]/100-16384;$('flatinfo').textContent='Flat field applied · this session';return
+   clearSpot();lastDisplay=-Infinity;flat=sum;queue=[];history=[];note('Flat field applied.')
+   for(let i=0;i<N;i++)flat[i]=flat[i]/100-16384
+   $('flatinfo').textContent='Flat field applied · this session'
   }
  }
+ if(nuc)applyNUC(a)
  let total=0,sq=0,min=Infinity,max=-Infinity
  for(let i=0;i<N;i++)if(mask[i]){
   if(flat)a[i]-=flat[i]
@@ -159,54 +435,352 @@ function consume(p,time){
  times.push(performance.now());if(times.length>24)times.shift()
  queue.push(a);if(queue.length>+$('avg').value)queue.shift()
  if(frozen)return
+ showHousing(p[1])
+ $('deviceCode').textContent=(mode==='demo'?'Replay · ':'')+'Sensor code '+(p[1]||'—')+' · at reference '+(referenceCode||'—')
+ lastDisplay=performance.now()
  frame=new Float32Array(N)
+ // Freeze the code with its image, using the same temporal window for all cursors.
+ frame.xrCode=queue.every(a=>a.xrCode>0)?queue.reduce((sum,a)=>sum+a.xrCode,0)/queue.length:null
+ frame.xr=mode==='live'&&housingProfile?xrEstimate(queue):null
+ frame.sampleCount=queue.length
+ frame.flatUsed=flat
+ frame.nucUsed=nuc&&$('nucOn').checked?nuc:null
  for(const b of queue)for(let i=0;i<N;i++)frame[i]+=b[i]/queue.length
  const fps=times.length>1?1000*(times.length-1)/Math.max(1,times.at(-1)-times[0]):0
  $('stats').innerHTML=[['Min',min],['Mean',mean],['Max',max],['Spatial SD',sd],['Processed SD',0],['Display fps',fps]].map(([label,val])=>'<div><small>'+label+'</small><strong>'+val.toFixed(1)+'</strong></div>').join('')
  drawTrace();render()
 }
-function correctColumns(a,mode){
- if(mode==='Off')return
- const offsets=new Float32Array(W)
- for(let x=1;x<W-1;x++){
+// Estimate one additive offset per detector line. All estimates for
+// one axis come from the same pixels before any offsets are applied.
+function correctAxis(a,mode,rows){
+ const count=rows?H:W,length=rows?W:H,stride=rows?W:1,step=rows?1:W
+ const offsets=new Float32Array(count)
+ const median=mode==='Median offset',original=mode==='Original'
+ const margin=median?2:1
+ for(let line=margin;line<count-margin;line++){
+  if(median&&!rows&&line===W-3)continue // last XR column is invalid
   const residual=[]
-  const radius=mode==='Original'?1:Math.min(4,x,W-1-x)
-  for(let i=x;i<N;i+=W){
-   if(mode==='Original'){
-    residual.push(a[i]-(a[i-1]+a[i+1])/2)
-    continue
-   }
+  const radius=median?2:original?1:Math.min(4,line,count-1-line)
+  for(let j=0,i=line*stride;j<length;j++,i+=step){
    if(!mask[i])continue
    let sum=0,pairs=0
-   for(let d=1;d<=radius;d++){
-    if(Math.abs(a[i-d]-a[i+d])>18)continue
+   for(let k=1;k<=radius;k++){
+    const d=k*stride
+    if(!median&&!original&&Math.abs(a[i-d]-a[i+d])>18)continue
     sum+=a[i-d]+a[i+d]
     pairs++
    }
    if(pairs)residual.push(a[i]-sum/(2*pairs))
   }
-  if(residual.length<H/2)continue
-  const delta=residual.sort((u,v)=>u-v)[residual.length>>1]
-  if(mode==='Original')offsets[x]=delta*.65
-  else if(Math.abs(delta)<18)offsets[x]=delta*(2*radius)/(2*radius+1)
+  const n=residual.length
+  if(n<length/2)continue
+  residual.sort((u,v)=>u-v)
+  const delta=(residual[(n-1)>>1]+residual[n>>1])/2
+  if(median)offsets[line]=delta
+  else if(original)offsets[line]=delta*.65
+  else if(Math.abs(delta)<18)offsets[line]=delta*(2*radius)/(2*radius+1)
  }
- for(let i=0;i<N;i++)a[i]-=offsets[i%W]
+ for(let i=0;i<N;i++)a[i]-=offsets[rows?Math.floor(i/W):i%W]
 }
-function render(){
- if(!frame||!mask)return
+function correctStripes(a,axis,mode){
+ if(axis==='Off'||mode==='Off')return
+ if(axis!=='Rows')correctAxis(a,mode,false)
+ if(axis==='Rows'||axis==='Bidirectional')correctAxis(a,mode,true)
+}
+function stripeHint(){
+ const axis=$('axis').value,turned=Number($('rotation').value)%180!==0
+ $('col').disabled=axis==='Off'
+ $('axisInfo').textContent=axis==='Off'?'No stripe correction.':axis==='Bidirectional'?
+  'Corrects columns, then rows. Both directions on screen.':
+  'Targets '+((axis==='Rows')===turned?'vertical':'horizontal')+' stripes on screen at '+$('rotation').value+'°.'
+}
+// 207 × 154 has a middle column and two middle rows. Use a symmetric
+// 3 × 4 footprint before spatial filters, excluding masked detector sites.
+let points=[],spot=null,lastDisplay=-Infinity
+function centerMean(data,validity){
+ let total=0,n=0
+ for(let y=H/2-2;y<H/2+2;y++)for(let x=(W-3)/2;x<=(W+1)/2;x++){
+  const i=y*W+x
+  if(validity[i]){total+=data[i];n++}
+ }
+ return n?total/n:null
+}
+// Synthetic reference model.
+function xrEstimate(samples){
+ let d=0,c=0
+ if(!samples.length)return null
+ for(const a of samples){
+  if(!Number.isFinite(a.xrDelta)||!Number.isFinite(a.xrCode)||!a.xrCode)return null
+  d+=a.xrDelta
+  c+=a.xrCode
+ }
+ d/=samples.length
+ c/=samples.length
+ return xrPixel(d,c)
+}
+function xrPixel(d,c){
+ if(!Number.isFinite(d)||!Number.isFinite(c)||c<=0)return null
+ const celsius=20+d/20
+ return {f:celsius*1.8+32,celsius,extrapolated:false}
+}
+function paired(){
+ return points.length===2&&points.every(p=>Number.isFinite(p.seek))&&points[1].seek>points[0].seek
+}
+function countScale(){return units==='counts'||(internal()&&!paired())}
+function anchors(){return internal()?points.map(p=>({v:p.seek,t:p.t})):points}
+function estimate(v){
+ if(v===null||points.length!==2)return null
+ const [a,b]=anchors()
+ const t=a.t+(v-a.v)/(b.v-a.v)*(b.t-a.t)
+ return Number.isFinite(t)&&t>=-273.15?t:null
+}
+let units='f',seekSpot=null
+function unitName(){return units==='f'?'°F':'°C'}
+function displayTemp(t){return t!==null&&unitName()==='°F'?t*9/5+32:t}
+function updateUnitStatus(){
+ $('unitStatus').textContent=units==='counts'?(internal()?'Simulated XR · Δ counts':'Corrected counts'):internal()?
+  (paired()?'Simulated XR · two-point estimate':'XR cursor estimates · contours in Δ counts'):
+  ['Enter cool target temperature','Enter warm target temperature','Two-point estimate'][points.length]
+}
+function updateReferences(){
+ updateUnitStatus()
+ $('refsSpot').textContent=points.length?points.map(p=>displayTemp(p.t).toFixed(2)+' '+unitName()+' at '+p.v.toFixed(1)+' counts').join(' · '):'No references saved.'
+}
+function clearSpot(){
+ points=[];spot=null
+ referenceMode()
+ if(!internal()&&units!=='counts')$('calPanel').open=true
+ $('isoInfo').textContent=''
+ $('refsSpot').textContent='No references saved.'
+ $('refTemp').value=''
+ $('setRef').textContent='Set cool reference'
+}
+$('clearSpot').onclick=()=>{clearSpot();render()}
+$('setRef').onclick=()=>{
+ if(mode!=='live'||!frame||frozen||left||collecting||spot===null||performance.now()-lastDisplay>1500)
+  return note('Use a live, unfrozen image after flat-field capture finishes.')
+ const entered=$('refTemp').valueAsNumber
+ const t=unitName()==='°F'?(entered-32)*5/9:entered
+ if(!Number.isFinite(t)||t<=-273.15)return note('Enter a measured surface temperature in '+unitName()+'.')
+ if(points.length===2)return note('Reset the references before starting again.')
+ if(points.length&&(t<=points[0].t||spot<=points[0].v))
+  return note('The warm reference must have higher counts and temperature. Check the target and try again.')
+ points.push({v:spot,t,seek:seekSpot})
+ referenceMode()
+ $('refTemp').value=''
+ $('setRef').textContent=points.length===1?'Set warm reference':'References set'
+ if(points.length===2)$('calPanel').open=false
+ note(points.length===1?'Now aim at the warmer reference.':'Two-point estimate active for this session.')
+ render()
+}
+$('peaks').onchange=$('spotOn').onchange=render
+function internal(){return $('source').value==='seek'}
+const unitButtons={uCounts:'counts',uC:'c',uF:'f'}
+for(const [id,unit] of Object.entries(unitButtons)){
+ $(id).onclick=()=>{
+  $('spotOn').checked=true
+  if(units!==unit){units=unit;referenceMode()}
+  else if(!internal()&&unit!=='counts')$('calPanel').open=true
+  render()
+ }
+}
+function referenceMode(){
+ for(const [id,unit] of Object.entries(unitButtons))$(id).setAttribute('aria-pressed',String(units===unit))
+ const camera=internal(),counts=countScale()
+ $('isoRow').style.display=counts?'none':'flex'
+ $('bandsRow').style.display=counts?'flex':'none'
+ $('calPanel').style.display=camera||units==='counts'?'none':'block'
+ $('sourceInfo').textContent=camera?
+  (paired()?'Seek shutter signal with your session calibration.':'Simulated temperatures and counts. Contours use Δ counts. Choose Two-point to practice calibration.'):
+  'Choose °C or °F above the image for optional surface calibration. NUC is separate.'
+ $('surfaceLabel').textContent='Surface '+unitName()
+ $('refTemp').value=''
+ for(const option of $('iso').options||[])if(Number(option.value)>0)option.textContent=option.value+' '+unitName()
+ $('calPanel').open=!camera&&units!=='counts'&&points.length<2
+ updateReferences()
+ $('isoInfo').textContent=''
+}
+$('source').onchange=()=>{$('spotOn').checked=true;referenceMode();render()}
+$('bands').onchange=$('iso').onchange=render
+referenceMode()
+// Marching squares in detector coordinates. Interpolate edge crossings at
+// scene thresholds, independent of palette and display span.
+function drawIsotherms(data){
+ const camera=countScale(),zero=internal()?16384:0,choice=$(camera?'bands':'iso').value,info=$('isoInfo')
+ const auto=choice==='auto',step=Number(choice)
+ info.textContent=''
+ if(!step&&!auto)return
+ if(!camera&&points.length!==2){info.textContent='Set both temperature references to show lines.';return}
+ const [cold,warm]=camera?[{v:zero,t:0},{v:zero+1,t:1}]:anchors().map(p=>({v:p.v,t:displayTemp(p.t)}))
+ let lo=Infinity,hi=-Infinity
+ for(const v of data){if(v<lo)lo=v;if(v>hi)hi=v}
+ const lower=camera?lo-zero:displayTemp(estimate(lo)??-273.15),upper=camera?hi-zero:displayTemp(estimate(hi))
+ if(upper===null){info.textContent='Check temperature references.';return}
+ const unit=camera?(internal()?'Δ counts':'counts'):'estimated '+unitName()
+ const range='Scene '+lower.toFixed(1)+' to '+upper.toFixed(1)+' '+unit
+ info.textContent=range
+ if(upper<=lower)return
+ const first=auto?1:Math.ceil(lower/step),last=auto?7:Math.floor(upper/step)
+ if(last<first){info.textContent=range+' · No crossing. Try Full range.';return}
+ if(last-first>=32||!Number.isSafeInteger(first)||!Number.isSafeInteger(last)){
+  info.textContent=range+' · Too many lines. Try Full range.';return
+ }
+ const levels=[]
+ ctx.save()
+ ctx.translate(-W*2+2,-H*2+2)
+ for(let n=first;n<=last;n++){
+  const t=auto?lower+(upper-lower)*n/8:n*step,k=cold.v+(warm.v-cold.v)*((t-cold.t)/(warm.t-cold.t))
+  let seen=false
+  ctx.beginPath()
+  for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){
+   const i=y*W+x,a=data[i],b=data[i+1],c=data[i+W+1],d=data[i+W]
+   if(k<=Math.min(a,b,c,d)||k>Math.max(a,b,c,d))continue
+   const hits=[]
+   if((a<k)!==(b<k))hits.push([x+(k-a)/(b-a),y])
+   if((b<k)!==(c<k))hits.push([x+1,y+(k-b)/(c-b)])
+   if((c<k)!==(d<k))hits.push([x+(k-d)/(c-d),y+1])
+   if((d<k)!==(a<k))hits.push([x,y+(k-a)/(d-a)])
+   if(hits.length===4&&(a-k)*(c-k)<(b-k)*(d-k))hits.push(hits.shift())
+   for(let j=0;j+1<hits.length;j+=2){
+    ctx.moveTo(4*hits[j][0],4*hits[j][1]);ctx.lineTo(4*hits[j+1][0],4*hits[j+1][1])
+    seen=true
+   }
+  }
+  if(seen){
+   const color='hsl('+(((180+137*(n%360))%360+360)%360)+',100%,76%)'
+   ctx.strokeStyle='#05111dcc';ctx.lineWidth=3;ctx.stroke()
+   ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke()
+   levels.push({t,color})
+  }
+ }
+ ctx.restore()
+ if(!levels.length){info.textContent='No selected contour crosses this scene.';return}
+ info.innerHTML=range+'<br>'+levels.map(({t,color})=>'<span style="display:inline-block;margin-right:10px;color:'+color+'">━ '+(auto?t.toFixed(1):t)+(!camera&&(t<cold.t||t>warm.t)?'*':'')+'</span>').join('')+
+  (!camera&&levels.some(({t})=>t<cold.t||t>warm.t)?'<br>* Extrapolated beyond references':'')
+}
+
+function markerPosition(i,angle){
+ const x=(i%W+.5-W/2)*4,y=(Math.floor(i/W)+.5-H/2)*4
+ const [dx,dy]=angle===90?[-y,x]:angle===180?[-x,-y]:angle===270?[y,-x]:[x,y]
+ return [canvas.width/2+dx,canvas.height/2+dy]
+}
+function extremesOf(a){
+ let low=-1,high=-1
+ for(let i=0;i<N;i++)if(mask[i]&&Number.isFinite(a[i])){
+  if(low<0||a[i]<a[low])low=i
+  if(high<0||a[i]>a[high])high=i
+ }
+ return low===high?[]:[high,low]
+}
+function drawMarker(x,y,kind,color,rows,boxes,sites){
+ const h=rows.length*19+10
+ ctx.save();ctx.font='bold 17px system-ui'
+ const w=Math.min(238,Math.max(96,...rows.map(t=>ctx.measureText(t).width+20)))
+ const cap=(v,max)=>Math.max(5,Math.min(v,max-5))
+ let box
+ for(const dy of [-h/2,16,-h-16,h+22,-2*h-22,2*h+28,-3*h-28]){
+  for(const dx of [18,-18-w]){
+   const a=cap(x+dx,canvas.width-w),b=cap(y+dy,canvas.height-h)
+   if(sites.some(([u,v])=>u>a-13&&u<a+w+13&&v>b-13&&v<b+h+13))continue
+   if(boxes.some(([u,v,l,k])=>a<u+l+4&&a+w+4>u&&b<v+k+4&&b+h+4>v))continue
+   box=[a,b,w,h];break
+  }
+  if(box)break
+ }
+ if(box){
+  boxes.push(box)
+  const [a,b]=box
+  const u=Math.min(a+w,Math.max(a,x)),v=Math.min(b+h,Math.max(b,y)),d=Math.hypot(u-x,v-y)
+  ctx.beginPath();ctx.moveTo(x+(u-x)*11/d,y+(v-y)*11/d);ctx.lineTo(u,v)
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke()
+  ctx.fillStyle='rgba(4,10,16,.92)';ctx.beginPath();ctx.roundRect(a,b,w,h,6);ctx.fill()
+  ctx.textBaseline='middle';ctx.textAlign='center'
+  rows.forEach((t,j)=>{
+   ctx.fillStyle=j===0?color:'#fff';ctx.font=j?'600 15px system-ui':'bold 17px system-ui'
+   ctx.fillText(t,a+w/2,b+15+j*19,w-12)
+  })
+ }
+ ctx.beginPath()
+ if(kind==='center'){
+  for(let i=0;i<4;i++){const u=Math.cos(i*Math.PI/2),v=Math.sin(i*Math.PI/2);ctx.moveTo(x+4*u,y+4*v);ctx.lineTo(x+12*u,y+12*v)}
+ }else if(kind==='High'){
+  ctx.moveTo(x,y-8);ctx.lineTo(x+8,y);ctx.lineTo(x,y+8);ctx.lineTo(x-8,y);ctx.closePath()
+ }else ctx.arc(x,y,7,0,2*Math.PI)
+ ctx.strokeStyle='#101010';ctx.lineWidth=4;ctx.stroke()
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();ctx.restore()
+}
+function drawSpot(signal,extremes,angle){
+ const boxes=[[8,canvas.height-30,110,24]],center=[canvas.width/2,canvas.height/2]
+ const ids=$('peaks').checked?extremesOf(extremes):[]
+ const sites=ids.map(i=>markerPosition(i,angle))
+ if($('spotOn').checked)sites.push(center)
+ if($('edges').checked)boxes.push([10,10,238,32])
+ const xr=mode==='live'&&housingProfile?frame.xr:null
+ $('xrCenter').style.color=xr?.extrapolated?'#ffda86':'#a2f5df'
+ $('xrCenter').textContent='Simulated center · '+(xr?'≈ '+xr.f.toFixed(1)+' °F / '+xr.celsius.toFixed(1)+' °C · '+(xr.extrapolated?'Extrapolated · accuracy unknown':'simulated'):
+  mode!=='live'?'live camera required':!housingProfile?'no matching camera profile':'no valid estimate')
+ const outside=[]
+ spot=centerMean(signal,mask)
+ if($('spotOn').checked){
+ const temp=countScale()?null:displayTemp(estimate(spot))
+ const refs=anchors()
+ const beyond=temp!==null&&(spot<refs[0].v||spot>refs[1].v)
+ const caption=spot===null?'No valid pixels':countScale()?(internal()?'Δ '+(spot-16384).toFixed(1):spot.toFixed(1))+' counts':
+  temp!==null?'≈ '+temp.toFixed(1)+' '+unitName():points.length===2?'Check references':'— '+unitName()
+ const subtitle=countScale()?(internal()?(units==='counts'?'Camera reference':'Simulation · '+unitName()+' unavailable'):'Corrected signal'):
+  points.length===2?(internal()?'Simulation · two-point estimate':'Two-point estimate'):
+  mode!=='live'?'Live camera required':points.length?'Set warm reference':'Set cool reference'
+ const useXR=xr&&internal()&&!paired()&&units!=='counts'
+ const rows=useXR?['≈ '+displayTemp(xr.celsius).toFixed(1)+' '+unitName(),'Simulated center']:[caption,subtitle]
+ if(caseC!==null){
+  const f=units==='f'
+  rows.push('Sim. case ≈ '+(f?caseC*1.8+32:caseC).toFixed(1)+(f?' °F':' °C'))
+ }
+ if(beyond)outside.push('Center')
+ drawMarker(...center,'center',(beyond||(useXR&&xr.extrapolated))?'#ffda86':'#b4ffeb',rows,boxes,sites)
+ }
+ ids.forEach((i,j)=>{
+  const v=extremes[i],ref=anchors(),kind=j?'Low':'High'
+  const pixel=mode==='live'&&housingProfile&&internal()&&!paired()&&units!=='counts'
+    ?xrPixel(v-16384,frame.xrCode):null
+  const t=pixel?displayTemp(pixel.celsius):countScale()?null:displayTemp(estimate(v))
+  const extra=pixel?pixel.extrapolated:t!==null&&(v<ref[0].v||v>ref[1].v)
+  const value=t===null?(internal()?'Δ ':'')+(v-(internal()?16384:0)).toFixed(1)+' counts':
+    '≈ '+t.toFixed(1)+' '+unitName()
+  const lines=[kind+'  '+value]
+  if(extra)outside.push(kind)
+  drawMarker(...sites[j],kind,j?'#81e7ff':'#ffbf83',lines,boxes,sites)
+ })
+ if(outside.length){
+  $('xrCenter').textContent+=' · Extrapolated: '+outside.join(', ')
+  $('xrCenter').style.color='#ffda86'
+ }
+}
+
+function filtered(signal){
  let replaced=0
- const a=frame.slice(),hot=$('hot').checked
+ const a=signal.slice(),hot=$('hot').checked
  for(let i=0;i<N;i++){
   if(mask[i]&&!hot)continue
   const x=i%W,y=Math.floor(i/W),near=[]
   for(let r=Math.max(0,y-1);r<=Math.min(H-1,y+1);r++)
    for(let c=Math.max(0,x-1);c<=Math.min(W-1,x+1);c++){
     const j=r*W+c
-    if(j!==i&&mask[j])near.push(frame[j])
+    if(j!==i&&mask[j])near.push(signal[j])
    }
   if(!near.length)continue
+  // A clipped neighborhood can have only three neighbors at a corner.
+  // Use the nearest valid 5 × 5 support there. Never wrap onto another row.
+  const edgeSite=x<2||y<2||x>=W-2||y>=H-2
+  if(hot&&edgeSite&&mask[i]&&near.length<4){
+   for(let yy=Math.max(0,y-2);yy<=Math.min(H-1,y+2);yy++)
+    for(let xx=Math.max(0,x-2);xx<=Math.min(W-1,x+2);xx++){
+     const k=yy*W+xx
+     if(Math.max(Math.abs(xx-x),Math.abs(yy-y))===2&&mask[k])near.push(signal[k])
+    }
+  }
   near.sort((u,v)=>u-v)
-  const med=near[near.length>>1]
+  const med=(near[(near.length-1)>>1]+near[near.length>>1])/2
   if(!mask[i])a[i]=med
   else if(near.length>=4){
    // Require isolation from the surrounding range as well as the median.
@@ -215,24 +789,130 @@ function render(){
       (a[i]>near.at(-1)+5 || a[i]<near[0]-5)){
     a[i]=med
     replaced++
+   }else if(Math.abs(a[i]-med)>24){
+    const ring=[]
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+     if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H)continue
+     const j=i+dy*W+dx
+     if(Math.max(Math.abs(dx),Math.abs(dy))===2&&mask[j])ring.push(signal[j])
+    }
+    if(ring.length>=(edgeSite?5:10)){
+     ring.sort((u,v)=>u-v)
+     const n=ring.length,center=(ring[(n-1)>>1]+ring[n>>1])/2
+     // On the periphery require almost all nearby sites to disagree.
+     const isolated=!edgeSite||near.filter(v=>Math.abs(v-a[i])<=Math.abs(a[i]-center)*.4).length<=1
+     if(isolated&&Math.abs(a[i]-center)>Math.max(24,3*(ring[Math.floor(.75*n)]-ring[Math.floor(.25*n)]))){
+      a[i]=center;replaced++
+     }
+    }
    }
   }
  }
- correctColumns(a,$('col').value)
+ return {a,replaced}
+}
+// Spatial operations work on detector samples, before rotation and palette mapping.
+// Replicate the edge sample at the image boundary.
+function spatialFilter(src,kind,size){
+ if(!kind||kind==='off')return src
+ const r=size>>1,out=new Float32Array(N)
+ const xs=new Int32Array(W*size),ys=new Int32Array(H*size)
+ for(let i=0;i<xs.length;i++)xs[i]=Math.min(W-1,Math.max(0,Math.floor(i/size)+i%size-r))
+ for(let i=0;i<ys.length;i++)ys[i]=W*Math.min(H-1,Math.max(0,Math.floor(i/size)+i%size-r))
+ if(kind==='median'){
+  const block=new Float32Array(size*size)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   let n=0
+   for(let j=0;j<size;j++){
+    const row=ys[y*size+j]
+    for(let k=0;k<size;k++)block[n++]=src[row+xs[x*size+k]]
+   }
+   block.sort()
+   out[y*W+x]=block[n>>1]
+  }
+  return out
+ }
+ const sigma=(size+1)/6
+ const weights=Array.from({length:size},(_,i)=>kind==='box'?1:Math.exp(-0.5*((i-r)/sigma)**2))
+ const norm=weights.reduce((a,b)=>a+b)
+ const tmp=new Float32Array(N)
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let sum=0
+  for(let k=0;k<size;k++)sum+=weights[k]*src[y*W+xs[x*size+k]]
+  tmp[y*W+x]=sum/norm
+ }
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let sum=0
+  for(let k=0;k<size;k++)sum+=weights[k]*tmp[ys[y*size+k]+x]
+  out[y*W+x]=sum/norm
+ }
+ return out
+}
+function laplacian(out){
+ const tmp=new Float32Array(N)
+ // Magnitude of the four-neighbor discrete Laplacian after optional averaging.
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=y*W+x
+  tmp[i]=Math.abs(out[x?i-1:i]+out[x<W-1?i+1:i]+out[y?i-W:i]+out[y<H-1?i+W:i]-4*out[i])
+ }
+ return tmp
+}
+const filterHelp={
+ off:'Temporal averaging combines frames. Spatial averaging combines neighboring pixels.',
+ median:'Removes isolated speckles while keeping sharp boundaries.',
+ box:'Gives every pixel in the square equal weight.',
+ gaussian:'Weights nearby pixels more heavily for a softer image.',
+ laplace:'Edge strength after selected averaging. Bright means rapid change. The spot and contours still use the original signal.'
+}
+let savedRange=null
+function changeFilter(){
+ const kind=$('spatial').value||'off',edge=$('edges').checked
+ $('filterHelp').textContent=edge?filterHelp.laplace:filterHelp[kind]
+ $('kernel').disabled=kind==='off'
+ if(edge&&!savedRange){
+  savedRange=[$('auto').checked,$('lo').value,$('hi').value]
+  $('auto').checked=true
+ }else if(!edge&&savedRange){
+  [$('auto').checked,$('lo').value,$('hi').value]=savedRange
+  savedRange=null
+ }
+ $('auto').disabled=edge
+ $('lo').disabled=$('hi').disabled=$('auto').checked
+ render()
+}
+$('edges').onchange=$('spatial').onchange=$('kernel').onchange=changeFilter
+changeFilter()
+
+function render(){
+ if(!frame||!mask)return
+ const {a:baseImage,replaced}=filtered(frame)
+ // Restore the pre-flat signal using the offset map attached to this frame,
+ // including while frozen. The displayed palette and statistics stay intact.
+ const map=frame.nucUsed
+ const seekFrame=map?frame.map((v,i)=>(v-map.offset[i])/map.gain[i]):frame.flatUsed?frame.map((v,i)=>v+frame.flatUsed[i]):frame
+ seekSpot=centerMean(seekFrame,mask)
+ const signal=internal()?seekFrame:frame
+ const lines=internal()&&($('peaks').checked||$(countScale()?'bands':'iso').value!=='0')?filtered(signal).a:baseImage
+ const extremaSignal=$('peaks').checked&&!internal()?baseImage.slice():lines
+ correctStripes(baseImage,$('axis').value,$('col').value)
+ // The final detector column contains no valid sites on our XR.
+ for(let i=W-1;i<N;i+=W)if(!mask[i])baseImage[i]=baseImage[i-1]
+ const edge=$('edges').checked
+ const averaged=spatialFilter(baseImage,$('spatial').value,+$('kernel').value)
+ const a=edge?laplacian(averaged):averaged
  let total=0,squares=0
  for(let i=0;i<N;i++)if(mask[i]){total+=a[i];squares+=a[i]*a[i]}
  const processed=Math.sqrt(Math.max(0,squares/valid-(total/valid)**2))
  $('stats').querySelectorAll('strong')[4].textContent=processed.toFixed(2)
- $('replaced').textContent=hot?replaced+' isolated pixels replaced in this view':''
+ $('replaced').textContent=$('hot').checked?replaced+' isolated pixels replaced in this view':''
  if($('auto').checked){
   const sorted=a.slice().sort()
-  $('lo').value=Math.floor(sorted[Math.floor(.01*N)])
+  $('lo').value=edge?0:Math.floor(sorted[Math.floor(.01*N)])
   $('hi').value=Math.max(+$('lo').value+1,Math.ceil(sorted[Math.floor(.99*N)]))
  }
  const lo=+$('lo').value,hi=+$('hi').value
  if(hi<=lo){note('High must exceed Low.');return}
  if($('note').textContent==='High must exceed Low.')note('')
- $('range').innerHTML='<span>'+lo+'</span><span>'+hi+' counts</span>'
+ $('range').innerHTML='<span>'+lo+'</span><span>'+hi+(edge?' edge response':' counts')+'</span>'
  for(let i=0;i<N;i++){
   const rgb=lut[Math.max(0,Math.min(4096,Math.round((a[i]-lo)*4096/(hi-lo))))]
   pixels.data.set(rgb,4*i);pixels.data[4*i+3]=255
@@ -241,52 +921,237 @@ function render(){
  const angle=+$('rotation').value,w=4*W,h=4*H
  if(canvas.width!==(angle%180?h:w)){canvas.width=angle%180?h:w;canvas.height=angle%180?w:h}
  ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle*Math.PI/180)
- ctx.drawImage(tiny,-w/2,-h/2,w,h);ctx.restore()
+ ctx.drawImage(tiny,-w/2,-h/2,w,h);drawIsotherms(lines);ctx.restore()
+ drawSpot(signal,extremaSignal,angle)
+ if(edge){
+  ctx.save()
+  ctx.fillStyle='#06111ee6';ctx.fillRect(10,10,238,32)
+  ctx.fillStyle='#91f6e1';ctx.font='16px system-ui';ctx.textAlign='left'
+  ctx.fillText('Laplacian · edge magnitude',20,32)
+  ctx.restore()
+ }
+ ctx.save();ctx.font='bold 14px system-ui';ctx.fillStyle='#09171fff';ctx.fillRect(8,canvas.height-30,110,24)
+ ctx.fillStyle='#9ff2df';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('SIMULATION',16,canvas.height-18);ctx.restore()
 }
 let closing=false,videoSaved=Promise.resolve(),finishVideo
 $('flat').onclick=()=>{
- if(frozen)$('freeze').click()
- sum=new Float64Array(N);left=100;note('Sampling a uniform field. The scene will return automatically.')
+ if(mode!=='live'||!frame)return note('Connect the camera first.')
+ if(frozen)return note('Resume before changing the flat field.')
+ if(collecting||left)return note('Finish the current capture or click Clear.')
+ clearNUC();changedCorrection();render()
+ sum=new Float64Array(N);left=100;note('Simulating a uniform reference for 100 frames.')
 }
-$('clear').onclick=()=>{flat=null;left=0;queue=[];history=[];$('flatinfo').textContent='Additional flat field cleared.';note('')}
-$('freeze').onclick=()=>{frozen=!frozen;$('freeze').textContent=frozen?'Resume · Space':'Freeze · Space'}
+$('clear').onclick=()=>{if(frozen)return note('Resume before changing the flat field.')
+ clearNUC();changedCorrection();render();flat=sum=null;left=0;queue=[];history=[];$('flatinfo').textContent='Additional flat field cleared.';note('')}
+$('freeze').onclick=()=>{if(left||collecting)return note('Finish calibration or click Clear first.');frozen=!frozen;$('freeze').textContent=frozen?'Resume · Space':'Freeze · Space'}
+// Capture the instrument panel only. Snapshot both canvases before yielding
+// so the chart, detector image and labels all refer to the same display.
+function localStamp(d){
+ const two=x=>String(x).padStart(2,'0'),z=-d.getTimezoneOffset(),m=Math.abs(z)
+ return [d.getFullYear(),two(d.getMonth()+1),two(d.getDate())].join('-')+' '+
+ [d.getHours(),d.getMinutes(),d.getSeconds()].map(two).join(':')+' UTC'+(z<0?'-':'+')+two(Math.floor(m/60))+':'+two(m%60)
+}
+function captureInfo(){
+ const name='SIMULATION · synthetic data'
+ const rows=['Thermal Desk 5.19   |   '+name,'Saved '+localStamp(new Date())+(frozen?' · frozen view':'')]
+ if(frame){
+  const correction=frame.nucUsed?'Two-point NUC':frame.flatUsed?'Single flat field':'No added NUC or flat field'
+  const space=$('spatial').value
+  const stripe=$('axis').value==='Off'?'Off':$('axis').value+' / '+$('col').value
+  const signal=internal()?(paired()?'Seek two-point':'Simulated XR'):'Manual two-point'
+  rows.push(correction+'   |   '+signal+'   |   '+(units==='counts'?'Counts':unitName()),
+   $('palette').value+' · '+$('scale').value+($('scale').value==='Linear'?'':' k='+$('strength').value)+' · '+$('rotation').value+'°   |   '+($('auto').checked?'Auto':'Fixed')+' '+$('lo').value+'–'+$('hi').value,
+   'Temporal '+frame.sampleCount+' frame'+(frame.sampleCount===1?'':'s')+'   |   Spatial '+(space==='off'?'off':space+' '+$('kernel').value+'×'+$('kernel').value)+($('edges').checked?' · Laplacian':''),
+   'Stripes '+stripe+'   |   Hot/cold '+($('hot').checked?'on':'off'))
+ }
+ return rows
+}
+function withFooter(source,rows,scale=1){
+ const result=document.createElement('canvas'),c=result.getContext('2d')
+ const w=source.width/scale,pad=16,lines=[]
+ const font='16px system-ui, sans-serif'
+ c.font=font
+ for(const row of rows){
+  let line=''
+  for(const part of row.split(/\s+/)){
+   const next=line?line+' '+part:part
+   if(line&&c.measureText(next).width>w-2*pad-10){lines.push(line);line=part}
+   else line=next
+  }
+  lines.push(line)
+ }
+ result.width=source.width
+ result.height=source.height+Math.ceil(scale*(22*lines.length+21))
+ c.drawImage(source,0,0)
+ c.translate(0,source.height);c.scale(scale,scale)
+ c.fillStyle='#0e1c27';c.fillRect(0,0,w,22*lines.length+24)
+ c.fillStyle='#8ee5d1';c.fillRect(0,0,w,2)
+ c.textBaseline='middle'
+ lines.forEach((line,i)=>{
+  c.font=i===0?'bold '+font:font
+  c.fillStyle=i===0?'#9bf4df':'#f3f7fa'
+  c.fillText(line,pad,22+i*22,w-2*pad)
+ })
+ return result
+}
+
+async function dashboardPNG(){
+ const footer=captureInfo()
+ const panel=document.querySelector('main'),copy=panel.cloneNode(true)
+ const bounds=panel.getBoundingClientRect()
+ // Include all settings in the window PNG, even when scrolled.
+ const sidebar=panel.querySelector('aside')
+ const extra=Math.max(0,sidebar.scrollHeight-sidebar.clientHeight)||0
+ copy.querySelector('aside').style.cssText='position:static;max-height:none'
+ const width=Math.ceil(bounds.width),height=Math.ceil(Math.max(bounds.height,sidebar.getBoundingClientRect().bottom-bounds.top+extra+20||0))
+ const output=document.createElement('canvas')
+ const scale=Math.min(2,8192/width,8192/height,Math.sqrt(16000000/(width*height)))
+ output.width=Math.ceil(width*scale);output.height=Math.ceil(height*scale)
+ const context=output.getContext('2d')
+ context.scale(scale,scale)
+ context.fillStyle='#0c1117';context.fillRect(0,0,width,height)
+ const layers=[]
+ for(const el of panel.querySelectorAll('input,select,canvas')){
+  const dest=copy.querySelector('#'+el.id),rect=el.getBoundingClientRect()
+  const box=document.createElement('span')
+  box.style.cssText='display:inline-flex;align-items:center;flex:none;box-sizing:border-box;width:'+rect.width+'px;height:'+rect.height+'px'
+  if(el.tagName==='CANVAS'){
+   const bitmap=document.createElement('canvas')
+   bitmap.width=el.width;bitmap.height=el.height
+   bitmap.getContext('2d').drawImage(el,0,0)
+   const fit=el.id==='image'?Math.min(rect.width/el.width,rect.height/el.height):0
+   const w=fit?el.width*fit:rect.width,h=fit?el.height*fit:rect.height
+   layers.push([bitmap,rect.left-bounds.left+(rect.width-w)/2,rect.top-bounds.top+(rect.height-h)/2,w,h])
+   box.style.display='block'
+   box.style.background=getComputedStyle(el).backgroundColor
+  }else if(el.type==='checkbox'){
+   box.textContent=el.checked?'✓':''
+   box.style.cssText+=';justify-content:center;border-radius:3px;border:1px solid #667682;color:#102223;background:'+(el.checked?'#62dfc4':'#202c39')
+  }else{
+   box.textContent=el.tagName==='SELECT'?el.selectedOptions[0].textContent:el.value
+   const cs=getComputedStyle(el)
+   box.style.cssText+=';padding:0 6px;border-radius:7px;font-weight:650;background:'+cs.backgroundColor+';color:'+cs.color
+  }
+  dest.replaceWith(box)
+ }
+ copy.querySelector('#note').textContent=''
+ copy.style.cssText='background:#0c1117;color:#edf2f7;font:14px system-ui,sans-serif'
+ const css=document.createElement('style')
+ css.textContent=document.querySelector('style').textContent
+ copy.prepend(css)
+ const xml=new XMLSerializer().serializeToString(copy)
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><foreignObject width="100%" height="100%">'+xml+'</foreignObject></svg>'
+ const image=new Image()
+ image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+ await image.decode()
+ context.drawImage(image,0,0,width,height)
+ for(const layer of layers)context.drawImage(...layer)
+ return new Promise((resolve,reject)=>withFooter(output,footer,scale).toBlob(blob=>blob?resolve(blob):reject(Error('PNG export failed.')),'image/png'))
+}
+$('windowPNG').onclick=async()=>{
+ const button=$('windowPNG')
+ if(button.disabled||closing)return
+ button.disabled=true
+ try{
+  const png=await dashboardPNG()
+  const name=await post('window',png)
+  if(!closing)note('Saved '+name+' in browser downloads')
+ }catch(e){if(!closing)note('Window capture failed. '+e.message)}
+ finally{button.disabled=false}
+}
 $('snap').onclick=()=>{
  if(!frame)return note('Wait for a frame.')
- canvas.toBlob(async blob=>{try{note('Saved '+await post('png',blob))}catch(e){note(e.message)}})
+ withFooter(canvas,captureInfo()).toBlob(async blob=>{try{note('Saved '+await post('png',blob)+' in browser downloads')}catch(e){note(e.message)}})
 }
 $('video').onclick=()=>{
  if(rec){if(rec.state==='recording')rec.stop();return}
  if(!frame)return note('Wait for a frame.')
  try{
   const stream=canvas.captureStream(10)
-  rec=new MediaRecorder(stream,{videoBitsPerSecond:2500000})
+  const mp4='video/mp4;codecs=avc1.42001f'
+  try{
+   if(!MediaRecorder.isTypeSupported(mp4))throw Error('Use fallback')
+   rec=new MediaRecorder(stream,{mimeType:mp4,videoBitsPerSecond:3500000})
+   rec.start(1000)
+  }catch(e){
+   rec=new MediaRecorder(stream,{videoBitsPerSecond:3500000})
+   rec.start(1000)
+  }
   chunks=[]
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
   rec.onstop=async()=>{
    const done=finishVideo
-   const mime=rec.mimeType
+   note('Saving video to ~/Thermal Desk…')
+   const mime=chunks[0]?.type||rec.mimeType
    stream.getTracks().forEach(t=>t.stop())
    const blob=new Blob(chunks,{type:mime});chunks=[]
    $('rotation').disabled=false;$('video').classList.remove('active');$('video').textContent='Record video · V'
-   try{note('Saved '+await post(mime.includes('mp4')?'mp4':'webm',blob));done(null)}catch(e){note(e.message);done(e)}finally{rec=null}
+   try{note('Saved '+await post(mime.includes('mp4')?'mp4':'webm',blob)+' in browser downloads');done(null)}catch(e){note(e.message);done(e)}finally{rec=null}
   }
-  rec.start(1000);videoSaved=new Promise(resolve=>{finishVideo=resolve});$('rotation').disabled=true;$('video').classList.add('active');$('video').textContent='Stop video · V'
+  videoSaved=new Promise(resolve=>{finishVideo=resolve});$('rotation').disabled=true;$('video').classList.add('active');$('video').textContent='Stop video · V'
   setTimeout(((r)=>()=>{if(r===rec&&r.state==='recording')r.stop()})(rec),300000)
   note('Recording displayed image · stops after 5 minutes')
  }catch(e){rec=null;note('Video unavailable in this browser. '+e.message)}
 }
 $('avg').onchange=()=>{queue=[]}
-for(const id of ['auto','lo','hi','palette','scale','strength','rotation','hot','col'])$(id).onchange=()=>{
+for(const id of ['auto','lo','hi','palette','scale','strength','rotation','hot','col','axis'])$(id).onchange=()=>{
+ stripeHint()
  $('lo').disabled=$('hi').disabled=$('auto').checked;colors();render()
 }
+const choices=['palette','scale','strength','rotation','source','bands','iso','avg','spatial','kernel','col','axis']
+const flags=['auto','spotOn','hot','edges','peaks']
+function preferences(){
+ const values={}
+ for(const id of choices)values[id]=$(id).value
+ for(const id of flags)values[id]=$(id).checked
+ const [auto,low,high]=savedRange||[values.auto,$('lo').value,$('hi').value]
+ return {...values,units,auto,lo:low===''?null:Number(low),hi:high===''?null:Number(high)}
+}
+stripeHint()
+const originalSettings=preferences()
+function applySettings(values){
+ units=values.units
+ savedRange=null
+ for(const id of [...choices,'lo','hi'])$(id).value=values[id]
+ for(const id of flags)$(id).checked=values[id]
+ queue=[]
+ colors();referenceMode();changeFilter();stripeHint()
+}
+let storedSettings=null
+try{storedSettings=JSON.parse(localStorage.getItem('td-demo519'))}catch{}
+if(storedSettings){
+ applySettings(storedSettings)
+ $('saveStatus').textContent='Saved settings loaded.'
+}else if(storedSettings===false)$('saveStatus').textContent='Could not read settings. Using defaults.'
+$('saveSettings').onclick=async()=>{
+ const values=preferences()
+ const status=$('saveStatus')
+ if(values.lo===null||values.hi===null||values.lo>=values.hi){
+  status.textContent='Check Low and High before saving.'
+  return
+ }
+ $('saveSettings').disabled=true
+ try{
+  await post('settings',JSON.stringify(values))
+  status.textContent='Saved for next launch.'
+ }catch(e){status.textContent='Could not save. '+e.message}
+ finally{$('saveSettings').disabled=false}
+}
+$('defaults').onclick=()=>{
+ if(rec){$('saveStatus').textContent='Stop video before restoring defaults.';return}
+ applySettings(originalSettings)
+ $('saveStatus').textContent='Defaults applied. Save to keep them.'
+}
+
 document.onkeydown=e=>{
- if(closing||e.repeat||e.metaKey||e.ctrlKey||e.altKey||['INPUT','SELECT','BUTTON','A'].includes(e.target.tagName))return
- const id=({' ':'freeze',s:'snap',v:'video',f:'flat'})[e.key.toLowerCase()]
+ if(e.key===' '&&e.target.tagName==='BUTTON')return
+ if(closing||e.repeat||e.metaKey||e.ctrlKey||e.altKey||['INPUT','SELECT'].includes(e.target.tagName))return
+ const id=({' ':'freeze',s:'snap',w:'windowPNG',v:'video',f:'flat'})[e.key.toLowerCase()]
  if(id){e.preventDefault();$(id).click()}
 }
 
-mode='demo'
-const packet=new Uint16Array(208*156)
+const packet=new Uint16Array(32448)
+packet[1]=4575
 let count=0,refs=0
 function fill(id,fn){
  packet[10]=id
@@ -309,23 +1174,28 @@ function mug(x,y,t){
  if(v< -10){const h=-v-10;for(let i=-1;i<=1;i++){const dx=u-14*i-6*Math.sin(h*.15-t*2+i)-h*.22;z+=100*Math.exp(-(dx*dx)/65-h/22)*(1+.33*Math.cos(h*.25-3*t))}}
  return z
 }
+
+
 function tick(){
  if(document.hidden||frozen)return
- const t=count/8,type=$('scene').selectedIndex,uniform=left>0||type===2
+ const t=count/8,type=$('scene').selectedIndex
+ const level=collecting?(collecting.which==='warm'?400:0):left?0:type===4?400:type>=2?0:null
  if(count%64===0){fill(1,()=>8000+2*noise());refs++}
- const stripe=Array.from({length:W},()=>6*noise())
  fill(3,(x,y)=>{
- const signal=uniform?0:type===0?mug(x,y,t):60+0.43*x+400*Math.exp(-(((x-103-64*Math.sin(t))/20)**2+((y-77-35*Math.cos(t*.7))/20)**2))
- return 8000+signal+6*noise()+stripe[x]+6*Math.sin(t)+14*((x/104-1)**2+(y/77-1)**2)+((x*157+y*197)%1777===0?160:0)
+ const signal=level!==null?level:type===0?mug(x,y,t):60+0.43*x+400*Math.exp(-(((x-103-64*Math.sin(t))/20)**2+((y-77-35*Math.cos(t*.7))/20)**2))
+ return 8000+signal*(1+.015*Math.sin(x/19))+5*noise()+5*Math.sin(x*45)+2*Math.cos(y*13)+9*((x/104-1)**2+(y/77-1)**2)+((x*157+y*197)%1777===0?120:0)
  })
- count++;$('diagnostics').textContent=refs+' simulated references · every 64 frames · '+valid.toLocaleString()+' valid sites'
+ count++;$('diagnostics').textContent=refs+' simulated references · '+valid.toLocaleString()+' valid sites'
 }
-function restart(){
- reset();count=refs=0;fill(4,(x,y)=>(x+3*y)%14===0?0:1)
- note('Try Ocean or White hot, then switch to Log. All images and counts are simulated.')
- tick()
+function beginDemo(){
+ reset();mode='live';housingProfile={simulated:true}
+ fill(4,(x,y)=>x===W-1||(x+3*y)%14===0?0:1)
+ tick();setInterval(tick,125)
 }
-$('scene').onchange=restart
-$('reset').onclick=()=>{if(rec)return note('Stop the video first.');location.reload()}
-restart();setInterval(tick,125)
+$('scene').onchange=()=>{
+ if(collecting||left)note('Finishing reference capture before returning to the selected scene.')
+ queue=[];history=[];frozen=false;$('freeze').textContent='Freeze · Space';tick()
+}
+$('reset').onclick=()=>{if(rec)return note('Stop video first.');location.reload()}
+beginDemo()
 </script>
