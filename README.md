@@ -1,5 +1,7 @@
 # Big Science from a small camera
 
+**Thermal Desk · Active development**
+
 [Open Thermal Desk](https://scedacticity.github.io/ThermalDesk-Demo/) · [Explore Boltzmann populations and Wien’s law](https://scedacticity.github.io/ThermalDesk-Demo/physics.html)
 
 Thermal Desk is a macOS project for teaching thermal physics through imaging and measurement. This interactive demo generates five synthetic scenes in your browser. No camera or sign-in is required.
