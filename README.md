@@ -1,10 +1,16 @@
-# Big Science from a small camera
+# Thermal Desk
 
-**Thermal Desk · Active development**
+**Scientific instrumentation and experimental physics education · Active development**
+
+*Big Science from a Small Camera*
 
 [Open Thermal Desk](https://scedacticity.github.io/ThermalDesk-Demo/) · [Explore Boltzmann populations and Wien’s law](https://scedacticity.github.io/ThermalDesk-Demo/physics.html)
 
-Thermal Desk is a macOS project for teaching thermal physics through imaging and measurement. This interactive demo generates five synthetic scenes in your browser. No camera or sign-in is required.
+Thermal Desk is a macOS application for acquiring and analyzing infrared images from Seek Thermal cameras. It turns a small camera into a tool for teaching thermal physics through measurement.
+
+## Browser simulation
+
+Explore five synthetic scenes without a camera or sign-in. Try these experiments to see how display settings, detector noise and temperature relate.
 
 1. Freeze the hot mug and switch between Linear and Log. Watch how contrast changes while the mean detector count stays fixed.
 2. Resume, choose Uniform field and compare spatial SD with processed SD as you increase averaging. Both are in simulated counts.
