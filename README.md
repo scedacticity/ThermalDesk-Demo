@@ -8,6 +8,10 @@
 
 Thermal Desk is a macOS application for acquiring and analyzing infrared images from Seek Thermal cameras. It turns a small camera into a tool for teaching thermal physics through measurement.
 
+[![Support scedacity on Ko-fi](scedacity/tip.svg)](https://scedacticity.github.io/ThermalDesk-Demo/scedacity/support.html#tip)
+
+Contributions are optional. [All projects](https://scedacticity.github.io/ThermalDesk-Demo/scedacity/) · [Get help](https://scedacticity.github.io/ThermalDesk-Demo/scedacity/support.html) · [Privacy](https://scedacticity.github.io/ThermalDesk-Demo/scedacity/privacy.html) · [Terms](https://scedacticity.github.io/ThermalDesk-Demo/scedacity/terms.html)
+
 ## Browser simulation
 
 Explore five synthetic scenes without a camera or sign-in. Try these experiments to see how display settings, detector noise and temperature relate.
@@ -24,6 +28,6 @@ Try the two reference scenes to practice temperature calibration. The separate N
 
 Snapshots, window captures and video download through your browser. The desktop software handles camera access, raw recording, location and instrument logging separately.
 
-David Knapp, project lead · GPT-6.3, AI co-investigator
+scedacity, project lead · GPT-6.3, AI co-investigator
 
 The original desktop work builds on [OpenThermal/libseek-thermal](https://github.com/OpenThermal/libseek-thermal) by Maarten Vandersteegen and contributors. This demo contains no camera driver or experimental recordings.

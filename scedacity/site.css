@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+:root{--ink:#142145;--teal:#006257;--paper:#fff9ec;--line:#b5b9ad;--mint:#97edcc}
+body{background:var(--paper);color:var(--ink);margin:auto;padding:0 5%;max-width:1280px;font:1.14rem/1.55 system-ui,sans-serif}
+a{color:var(--teal);text-underline-offset:.22em;text-decoration-thickness:.09em}
+a:hover{text-decoration-thickness:.17em}
+:focus-visible{outline:4px solid #a82e07;outline-offset:5px}
+.skip{position:absolute;top:-9em;background:white;padding:1em}
+.skip:focus{top:1em}
+header,nav,footer,.actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:1.3rem 0}
+header{border-bottom:2px solid}
+nav,footer,.actions{font-size:1rem;font-weight:650}
+.brand{font: bold 2.1rem Georgia,serif;letter-spacing:-.05em;color:var(--ink);text-decoration:none}
+.button{display:inline-flex;align-items:center;justify-content:center;padding:.72em 1.15em;border:2px solid;border-radius:2em;background:var(--mint);color:#10172d;-webkit-text-fill-color:#10172d;text-decoration:none;box-shadow:0 3px 0 var(--ink);font-weight:750}
+.button:hover,.button:active{background:#ffd188}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;padding:3.3rem 0 3.7rem;gap:3%}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.04;letter-spacing:-.04em;margin:.3em 0}
+h1{text-wrap:balance;font-size:clamp(2.5rem,4.8vw,4rem)}
+h1 em{color:var(--teal);font-weight:400}
+.lead{font-size:1.18em;max-width:48ch;margin:1em 0 1.5em}
+figure{margin:0;position:relative}
+figure img{width:94%;display:block;margin:auto;border-radius:50%;mix-blend-mode:multiply}
+.eyebrow{font:bold .91rem/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+#projects{padding:1.1em 0;border-top:2px solid}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2em;margin:1.5rem 0}
+.grid svg{width:100%;display:block;border-radius:10px;margin-bottom:1.35rem}
+h3{font-size:2rem}
+.card{display:flex;flex-direction:column;align-items:flex-start}
+.card p{margin:.5rem 0 1.2rem}
+.card a{font-weight:700;margin-top:auto}
+article{max-width:67ch;padding:3rem 0;margin:auto;overflow-wrap:anywhere}
+article h1{font-size:clamp(2.5rem,6vw,4rem)}
+article h2{font-size:1.8rem;margin-top:1.35em}
+aside{border-top:1px solid var(--line);padding:1.6rem 0}
+footer{border-top:2px solid;margin-top:1rem;padding-bottom:2.5rem}
+@media(max-width:800px){.grid,.hero{grid-template-columns:1fr;gap:2rem}.hero{padding:2rem 0}figure{width:min(65%,280px);margin:auto}.grid svg{max-width:400px}nav,.actions{gap:1rem}body{font-size:1.05rem}.lead{font-size:1.12em}header{gap:.6em}nav a{padding:.4rem 0}.brand{font-size:1.85rem}}
